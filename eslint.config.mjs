@@ -8,9 +8,10 @@ export default tseslint.config(
       "**/dist/**",
       "**/node_modules/**",
       "**/.turbo/**",
-      "docs/.vitepress/cache/**",
-      "docs/.vitepress/dist/**",
       "**/coverage/**",
+      "docs/.astro/**",
+      // generated at build time by EnvToWindowPlugin
+      "test-app/public/env-config.js",
     ],
   },
 

@@ -107,6 +107,10 @@ export function makeCssRules(
               getLocalIdent: getCSSModuleLocalIdent,
               localIdentContext: path.resolve(cwd, "src"),
               localIdentHashSalt,
+              // Keep the `import styles from "x.module.css"` contract on
+              // css-loader v7+ (which flipped the default to named exports).
+              namedExport: false,
+              exportLocalsConvention: "as-is",
             },
           },
         },
@@ -210,6 +214,11 @@ export function makeBaseBlock(
         makeFontRule(),
       ],
     },
+    // The MiniCssExtractPlugin *loader* (added by makeCssRules/makeSassBlock)
+    // requires the plugin instance to be registered exactly once.
+    plugins: shouldExtractCss
+      ? [new MiniCssExtractPlugin({ filename: "assets/[name].css" })]
+      : [],
   };
 }
 
@@ -227,6 +236,13 @@ export type MakeSassBlockOptions = {
    * When omitted, no custom importer is registered.
    */
   customImporter?: unknown;
+  /**
+   * sass-loader `api` option. Legacy importer functions (like the one from
+   * `@build-toolkit/sass-tokens`) only work with the `"legacy"` API, so this
+   * defaults to `"legacy"` whenever `customImporter` is provided; otherwise
+   * the loader's own default is used.
+   */
+  api?: "legacy" | "modern" | "modern-compiler";
   /**
    * Arbitrary token map to expose as the `TOKENS` global via DefinePlugin.
    * When omitted, no DefinePlugin is added.
@@ -246,6 +262,7 @@ export function makeSassBlock(
     shouldExtractCss = false,
     localIdentHashSalt = "app",
     customImporter,
+    api = customImporter != null ? "legacy" : undefined,
     tokenMap,
   } = options;
 
@@ -262,7 +279,10 @@ export function makeSassBlock(
 
   const sassLoaderEntry = {
     loader: "sass-loader",
-    options: { sassOptions },
+    options: {
+      sassOptions,
+      ...(api != null ? { api } : {}),
+    },
   };
 
   const cssModuleOptions = {
@@ -270,6 +290,10 @@ export function makeSassBlock(
     getLocalIdent: getCSSModuleLocalIdent,
     localIdentContext: path.resolve(cwd, "src"),
     localIdentHashSalt,
+    // Keep the `import styles from "x.module.scss"` contract on
+    // css-loader v7+ (which flipped the default to named exports).
+    namedExport: false,
+    exportLocalsConvention: "as-is" as const,
   };
 
   const plugins: Webpack.WebpackPluginInstance[] = [];

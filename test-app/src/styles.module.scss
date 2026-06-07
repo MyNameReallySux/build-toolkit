@@ -1,0 +1,7 @@
+@use "sass:map";
+@import "app.tokens.yml";
+
+.app {
+  padding: map.get(map.get($yml-app, "spacing"), "md");
+  color: map.get(map.get($yml-app, "color"), "primary");
+}
