@@ -81,6 +81,6 @@ required.
 
 ## Working example
 
-The repository's [`test-app`](https://github.com/chriscoppola/build-toolkit/tree/main/test-app)
+The repository's [`test-app`](https://github.com/MyNameReallySux/build-toolkit/tree/main/test-app)
 is a complete, continuously-tested project wired up with all three packages —
 use it as a reference implementation.

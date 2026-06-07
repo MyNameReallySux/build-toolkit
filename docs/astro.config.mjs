@@ -27,8 +27,7 @@ export default defineConfig({
         {
           icon: "github",
           label: "GitHub",
-          // TODO: update once the GitHub repository exists
-          href: "https://github.com/chriscoppola/build-toolkit",
+          href: "https://github.com/MyNameReallySux/build-toolkit",
         },
       ],
       sidebar: [

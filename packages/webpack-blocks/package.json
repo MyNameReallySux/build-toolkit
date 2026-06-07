@@ -7,10 +7,10 @@
   "author": "Christopher Coppola",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/chriscoppola/build-toolkit.git",
+    "url": "git+https://github.com/MyNameReallySux/build-toolkit.git",
     "directory": "packages/webpack-blocks"
   },
-  "homepage": "https://github.com/chriscoppola/build-toolkit#readme",
+  "homepage": "https://github.com/MyNameReallySux/build-toolkit#readme",
   "type": "module",
   "sideEffects": false,
   "main": "./dist/index.js",
