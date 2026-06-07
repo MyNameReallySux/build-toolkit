@@ -1,0 +1,41 @@
+---
+title: build-toolkit
+description: Composable webpack blocks, runtime env injection, and YAML design tokens for Sass.
+template: splash
+hero:
+  tagline: Composable webpack configuration blocks, runtime environment injection, and YAML design tokens for Sass — three small packages that work alone or together.
+  actions:
+    - text: Get Started
+      link: /guides/getting-started/
+      icon: right-arrow
+    - text: API Reference
+      link: /api/env/readme/
+      variant: minimal
+---
+
+import { Card, CardGrid } from "@astrojs/starlight/components";
+
+<CardGrid stagger>
+  <Card title="@build-toolkit/webpack-blocks" icon="seti:webpack">
+    Webpack configs as plain `Configuration` fragments. Compose
+    `makeBaseBlock`, `makeSassBlock`, `makeProdOptimizationsBlock` and friends
+    with `webpack-merge` — no magic, no hidden convention. Includes
+    `webpack-build` / `webpack-dev` CLIs that load TypeScript configs via
+    jiti and drive the webpack Node API directly.
+  </Card>
+  <Card title="@build-toolkit/env" icon="setting">
+    Build-time dotenv loading with CRA-style priority, client-env filtering
+    by explicit allowlist, and `window._env_` runtime injection — change
+    environment variables without rebuilding the bundle.
+  </Card>
+  <Card title="@build-toolkit/sass-tokens" icon="seti:sass">
+    Design tokens as YAML. `@import "tokens.yml"` in any Sass file and get
+    typed SCSS maps, or extract the whole token tree at build time with
+    `createTokenMap`.
+  </Card>
+  <Card title="Tested end-to-end" icon="approve-check">
+    Every release is verified by a real webpack production build in the
+    repository's `test-app` — bundles, extracted CSS, scoped CSS modules,
+    token resolution, and env injection are all asserted on disk.
+  </Card>
+</CardGrid>
