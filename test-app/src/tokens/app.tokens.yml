@@ -1,0 +1,12 @@
+props:
+  color:
+    primary: "#3d5afe"
+    background: "#fafafa"
+  spacing:
+    sm: 8px
+    md: 16px
+
+meta:
+  keys:
+    colorNames:
+      - color

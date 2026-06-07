@@ -3,25 +3,28 @@
  * webpack-dev — development webpack-dev-server CLI.
  *
  * Usage:
- *   webpack-dev [--config <path>] [--required-file <path>...] [passthrough args]
+ *   webpack-dev [--config <path>] [--required-file <path>...]
  *
  * --config         Path to webpack config file. Auto-discovers
  *                  webpack.config.{ts,js,mjs,cjs} from cwd if omitted.
- *                  TypeScript configs use `jiti` if available.
+ *                  TypeScript configs are loaded via `jiti` (v2+).
  * --required-file  Paths that must exist before the server starts. Can be
- *                  repeated. Equivalent to the old REQUIRED_FILES list.
+ *                  repeated.
+ *
+ * Drives the webpack-dev-server Node API directly (no webpack-cli) so
+ * TypeScript configs work without ts-node/babel/swc register hooks.
  */
 import { createRequire } from "node:module";
-import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { pathToFileURL } from "node:url";
+import type webpackType from "webpack";
+import type WebpackDevServerType from "webpack-dev-server";
 
 const require = createRequire(import.meta.url);
 
 /** Arg parsing */
 const argv = process.argv.slice(2);
-const passthrough: string[] = [];
 
 let configArg: string | undefined;
 const requiredFiles: string[] = [];
@@ -33,7 +36,7 @@ for (let i = 0; i < argv.length; i++) {
   } else if (arg === "--required-file" && argv[i + 1] != null) {
     requiredFiles.push(argv[++i] as string);
   } else {
-    passthrough.push(arg);
+    console.warn(`webpack-dev: ignoring unknown argument '${arg}'.`);
   }
 }
 
@@ -78,14 +81,10 @@ function resolveConfig(cwd: string, explicit?: string): string {
   process.exit(1);
 }
 
-/** Main */
-const cwd = process.cwd();
-const configPath = resolveConfig(cwd, configArg);
-
 /** Resolve a module from the consumer project first, then from this package. */
 function resolveFrom(specifier: string): string | undefined {
   try {
-    return require.resolve(specifier, { paths: [cwd] });
+    return require.resolve(specifier, { paths: [process.cwd()] });
   } catch {
     try {
       return require.resolve(specifier);
@@ -95,48 +94,74 @@ function resolveFrom(specifier: string): string | undefined {
   }
 }
 
-const webpackBin = resolveFrom("webpack/bin/webpack.js");
-if (webpackBin == null) {
+/** Load the webpack config — TS via jiti, JS via dynamic import. */
+async function loadConfig(configPath: string): Promise<webpackType.Configuration> {
+  if (/\.[cm]?ts$/i.test(configPath)) {
+    const jitiPath = resolveFrom("jiti");
+    if (jitiPath == null) {
+      console.error(
+        "webpack-dev: TypeScript config detected but `jiti` is not installed. " +
+        "Install jiti (v2+) or pre-compile your config to JS.",
+      );
+      process.exit(1);
+    }
+    const { createJiti } = (await import(pathToFileURL(jitiPath).href)) as {
+      createJiti: (id: string) => { import: (id: string, opts: { default: true }) => Promise<unknown> };
+    };
+    const jiti = createJiti(pathToFileURL(join(process.cwd(), "_jiti_.js")).href);
+    return (await jiti.import(configPath, { default: true })) as webpackType.Configuration;
+  }
+
+  const mod = (await import(pathToFileURL(configPath).href)) as {
+    default?: webpackType.Configuration;
+  };
+  return (mod.default ?? mod) as webpackType.Configuration;
+}
+
+/** Main */
+process.env["NODE_ENV"] = process.env["NODE_ENV"] ?? "development";
+
+const cwd = process.cwd();
+const configPath = resolveConfig(cwd, configArg);
+
+const webpackPath = resolveFrom("webpack");
+if (webpackPath == null) {
   console.error(
     "webpack-dev: webpack is not installed. Add it as a peer dependency.",
   );
   process.exit(1);
 }
 
-const isTs = configPath.endsWith(".ts");
-const nodeArgs: string[] = [];
-
-if (isTs) {
-  const jitiLoader = resolveFrom("jiti/register");
-  if (jitiLoader != null) {
-    // --import requires a URL, not a raw path (breaks on Windows otherwise).
-    nodeArgs.push("--import", pathToFileURL(jitiLoader).href);
-  } else {
-    console.warn(
-      "webpack-dev: TypeScript config detected but `jiti` is not installed. " +
-      "Either install jiti (v2+) or pre-compile your config to JS.",
-    );
-  }
+const devServerPath = resolveFrom("webpack-dev-server");
+if (devServerPath == null) {
+  console.error(
+    "webpack-dev: webpack-dev-server is not installed. " +
+    "Add it as a dev dependency.",
+  );
+  process.exit(1);
 }
 
-const env: NodeJS.ProcessEnv = {
-  ...process.env,
-  NODE_ENV: process.env["NODE_ENV"] ?? "development",
+const { default: webpack } = (await import(pathToFileURL(webpackPath).href)) as {
+  default: typeof webpackType;
 };
+const { default: WebpackDevServer } = (await import(
+  pathToFileURL(devServerPath).href,
+)) as { default: typeof WebpackDevServerType };
 
-const result = spawnSync(
-  process.execPath,
-  [
-    ...nodeArgs,
-    webpackBin,
-    "serve",
-    "--mode",
-    "development",
-    "--config",
-    configPath,
-    ...passthrough,
-  ],
-  { stdio: "inherit", env },
-);
+const config = await loadConfig(configPath);
+config.mode = config.mode ?? "development";
 
-process.exit(result.status ?? 1);
+const compiler = webpack(config);
+const devServerOptions = (config as {
+  devServer?: WebpackDevServerType.Configuration;
+}).devServer ?? {};
+const server = new WebpackDevServer(devServerOptions, compiler);
+
+const stop = async (): Promise<void> => {
+  await server.stop();
+  process.exit(0);
+};
+process.on("SIGINT", () => void stop());
+process.on("SIGTERM", () => void stop());
+
+await server.start();

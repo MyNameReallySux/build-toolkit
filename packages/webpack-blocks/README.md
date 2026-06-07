@@ -135,7 +135,7 @@ export default merge(
 ## CLI bins
 
 ```sh
-# One-shot production build (auto-discovers webpack.config.{ts,js,mjs})
+# One-shot production build (auto-discovers webpack.config.{ts,js,mjs,cjs})
 webpack-build
 
 # With an explicit config
@@ -146,5 +146,6 @@ webpack-dev
 webpack-dev --config path/to/webpack.config.ts --required-file src/index.tsx
 ```
 
-TypeScript configs are handled via `jiti` if installed (`pnpm add -D jiti`),
-otherwise pre-compile to `.js` first.
+Both bins drive the webpack / webpack-dev-server **Node API** directly —
+`webpack-cli` is not required. TypeScript configs are loaded via `jiti` v2+
+(`pnpm add -D jiti`); JS configs (`.js`/`.mjs`/`.cjs`) need no extra installs.

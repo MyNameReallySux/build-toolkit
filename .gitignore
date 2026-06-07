@@ -24,6 +24,10 @@ pnpm-debug.log*
 .env
 .env.local
 .env.*.local
+# test-app fixtures are intentionally committed (no secrets)
+!test-app/.env
+# generated at build time
+test-app/public/env-config.js
 
 # Editor / OS
 .DS_Store

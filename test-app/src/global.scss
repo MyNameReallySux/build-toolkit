@@ -1,0 +1,8 @@
+@use "sass:map";
+@import "app.tokens.yml";
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: map.get(map.get($yml-app, "color"), "background");
+}
