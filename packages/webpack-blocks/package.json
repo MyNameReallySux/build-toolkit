@@ -1,7 +1,18 @@
 {
   "name": "@build-toolkit/webpack-blocks",
   "version": "0.1.0",
+  "description": "Composable webpack configuration blocks plus webpack-build / webpack-dev CLIs driving the webpack Node API.",
+  "keywords": ["webpack", "webpack-config", "build", "blocks", "esbuild", "sass"],
+  "license": "MIT",
+  "author": "Christopher Coppola",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chriscoppola/build-toolkit.git",
+    "directory": "packages/webpack-blocks"
+  },
+  "homepage": "https://github.com/chriscoppola/build-toolkit#readme",
   "type": "module",
+  "sideEffects": false,
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
