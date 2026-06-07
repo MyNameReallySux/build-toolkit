@@ -19,13 +19,30 @@ const _defaultPublicPath: string = ensureSlash(
   true,
 );
 
-/** JavaScript / TypeScript rules */
-export function makeJavaScriptRules(): Webpack.RuleSetRule[] {
-  /** Packages inside node_modules that need transpiling (e.g. ESM-only). */
-  const TRANSPILE_MODULES = ["@visx", "d3-.*"];
+/** Options for {@link makeJavaScriptRules}. */
+export type MakeJavaScriptRulesOptions = {
+  /**
+   * Package name patterns inside `node_modules` that need transpiling
+   * (e.g. ESM-only packages shipping modern syntax). Each entry is a regex
+   * source fragment matched against the resource path.
+   *
+   * Defaults to `["@visx", "d3-.*"]`.
+   */
+  transpileModules?: string[];
+};
+
+/**
+ * esbuild-loader rules for `.js/.jsx/.ts/.tsx` sources plus a transpile rule
+ * for the `node_modules` packages listed in
+ * {@link MakeJavaScriptRulesOptions.transpileModules}.
+ */
+export function makeJavaScriptRules(
+  options: MakeJavaScriptRulesOptions = {},
+): Webpack.RuleSetRule[] {
+  const { transpileModules = ["@visx", "d3-.*"] } = options;
   // [\\/] — match both POSIX and Windows path separators.
   const nodeModulesTranspile = new RegExp(
-    `node_modules[\\\\/](?:${TRANSPILE_MODULES.join("|")})[\\\\/]`,
+    `node_modules[\\\\/](?:${transpileModules.join("|")})[\\\\/]`,
   );
 
   return [
@@ -135,9 +152,11 @@ export function makeFontRule(): Webpack.RuleSetRule {
   };
 }
 
-/** Base block */
+/** Options for {@link makeBaseBlock}. */
 export type MakeBaseBlockOptions = {
   mode: "development" | "production";
+  /** Webpack `entry`. Defaults to `{ index: "./src/index.tsx" }`. */
+  entry: Webpack.Configuration["entry"];
   outputPath: string;
   outputFilename: string;
   assetModuleFilename: string;
@@ -145,13 +164,20 @@ export type MakeBaseBlockOptions = {
   publicPath: string;
   shouldExtractCss?: boolean;
   localIdentHashSalt?: string;
+  /** Forwarded to {@link makeJavaScriptRules}. */
+  transpileModules?: string[];
 };
 
+/**
+ * The core block: entry, output, and the standard rule set
+ * (JS/TS, CSS, images, SVG, GLSL, fonts).
+ */
 export function makeBaseBlock(
   options: Partial<MakeBaseBlockOptions> = {},
 ): Webpack.Configuration {
   const {
     mode = "development",
+    entry = { index: "./src/index.tsx" },
     outputPath = path.resolve(_dirname, "dist"),
     outputFilename = "assets/[name].js",
     assetModuleFilename = "assets/[name].[hash][ext][query]",
@@ -159,11 +185,12 @@ export function makeBaseBlock(
     publicPath = _defaultPublicPath,
     shouldExtractCss = false,
     localIdentHashSalt = "app",
+    transpileModules,
   } = options;
 
   return {
     mode,
-    entry: { index: "./src/index.tsx" },
+    entry,
     output: {
       path: outputPath,
       filename: outputFilename,
@@ -173,7 +200,9 @@ export function makeBaseBlock(
     },
     module: {
       rules: [
-        ...makeJavaScriptRules(),
+        ...makeJavaScriptRules(
+          transpileModules != null ? { transpileModules } : {},
+        ),
         ...makeCssRules({ cwd, publicPath, shouldExtractCss, localIdentHashSalt }),
         makeImageRule(),
         makeSvgRule(),
@@ -359,12 +388,16 @@ export function makeHtmlWebpackPluginBlock(
   };
 }
 
-/** EnvironmentPlugin block */
+/** Options for {@link makeEnvironmentPluginBlock}. */
 export type MakeEnvironmentPluginBlockOptions = {
   mode: "development" | "production";
-  cwd: string;
 };
 
+/**
+ * Adds {@link EnvToWindowPlugin} in non-production builds so `env-config.js`
+ * regenerates on every dev compile. No-ops in production — run the
+ * `gen-env-config` CLI (from `@build-toolkit/env`) at deploy time instead.
+ */
 export function makeEnvironmentPluginBlock(
   options: Partial<MakeEnvironmentPluginBlockOptions> = {},
 ): Webpack.Configuration {

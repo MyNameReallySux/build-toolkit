@@ -110,9 +110,8 @@ const out = await extractEnvironmentVariables(tpl, { envVars: parsedDotEnv });
 
 Write env vars to a JS file for runtime injection via `window.<globalName>`.
 
-HTML-entity escaping applied to output:
-- `<` → `<` (prevents `</script>` injection)
-- `>` → `>`
+Escaping applied to output (safe for inline `<script>` embedding):
+- `<` / `>` → JS unicode escapes for U+003C / U+003E (prevents `</script>` injection)
 - U+2028 / U+2029 line terminators stripped
 
 ```ts
@@ -177,7 +176,10 @@ The template file is expected at `<cwd>/.env.tpl`; output goes to `<cwd>/public/
 
 ## Type utilities
 
-The package re-exports a set of general-purpose TypeScript utility types:
-`Dictionary`, `Optional`, `Options`, `DeepPartial`, `Entry`, `ObjectMap`, and friends.
+The package exports a small set of TypeScript utility types used in its own
+signatures: `Dictionary`, `ObjectMap`, `Optional`, `Options`, `Entry`,
+`EmptyString`, plus the env-specific `EnvConfig`, `LoadEnvOptions`,
+`ReadAndValidateEnvironmentOptions`, and `GetClientEnvironmentOptions`.
 
-It also re-exports type-guard functions: `isDefined`, `isString`, `isNull`, `isArray`, etc.
+It also exports type-guard functions: `isDefined`, `isString`, `isNull`,
+`isArray`, `isValued`, etc.

@@ -369,6 +369,36 @@ describe("getCSSModuleLocalIdent", () => {
   });
 });
 
+describe("makeJavaScriptRules transpileModules option", () => {
+  it("builds the include regex from custom module patterns", () => {
+    const [, transpileRule] = makeJavaScriptRules({
+      transpileModules: ["my-esm-pkg"],
+    });
+    const include = String(transpileRule!.include);
+    expect(include).toContain("my-esm-pkg");
+    expect(include).not.toContain("@visx");
+  });
+
+  it("matches Windows-style paths (regression)", () => {
+    const [, transpileRule] = makeJavaScriptRules();
+    const include = transpileRule!.include as RegExp;
+    expect(include.test("C:\\proj\\node_modules\\@visx\\scale\\esm\\index.js")).toBe(true);
+    expect(include.test("/proj/node_modules/d3-array/src/index.js")).toBe(true);
+  });
+});
+
+describe("makeBaseBlock entry option", () => {
+  it("defaults to ./src/index.tsx", () => {
+    const block = makeBaseBlock();
+    expect(block.entry).toEqual({ index: "./src/index.tsx" });
+  });
+
+  it("accepts a custom entry", () => {
+    const block = makeBaseBlock({ entry: { main: "./src/main.ts" } });
+    expect(block.entry).toEqual({ main: "./src/main.ts" });
+  });
+});
+
 describe("makeSassBlock tokenMap (regression)", () => {
   it("defines TOKENS as valid JSON even with empty-string values", () => {
     const tokenMap = { color: "", nested: { label: "", ok: "yes" } };

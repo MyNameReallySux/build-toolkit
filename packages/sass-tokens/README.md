@@ -9,7 +9,7 @@ YAML files via the `{props, meta}` schema.
 pnpm add @build-toolkit/sass-tokens
 ```
 
-`js-yaml` is a peer dependency that is installed automatically.
+`js-yaml` is a regular dependency — no extra installs needed.
 
 ---
 
@@ -89,7 +89,7 @@ Variable naming:
 
 ## API
 
-### `createTokenImporter(): SassImporter`
+### `createTokenImporter(options?): SassImporter`
 
 Returns a synchronous Sass custom importer. Pass it to the `importer` option of
 `sass` / `node-sass` / webpack `sass-loader`.
@@ -99,7 +99,14 @@ import { createTokenImporter } from "@build-toolkit/sass-tokens";
 
 // webpack sass-loader additionalData / importer:
 const tokenImporter = createTokenImporter();
+
+// Custom variable prefix ($tokens-<stem> instead of $yml-<stem>):
+const custom = createTokenImporter({ prefix: "tokens-" });
 ```
+
+| Option   | Type     | Default  | Description |
+|----------|----------|----------|-------------|
+| `prefix` | `string` | `"yml-"` | Prefix for emitted SCSS variable names (`$<prefix><stem>`). |
 
 The importer intercepts any `@import "*.yml"` or `@import "*.yaml"` statement
 and resolves it against the configured `includePaths`. Non-YAML imports are
@@ -140,11 +147,9 @@ as the canonical YAML → SCSS snapshot.
 
 ---
 
-## Bug fixed vs. source
+## Notes
 
-The original `convertJsToSass` used `_.isObject` and `_.isNil` bare namespace
-calls without importing `lodash` as a namespace (`_` was never bound), causing
-a `ReferenceError` on any object input. This package replaces all seven lodash
-type-guard calls (`isBoolean`, `isNumber`, `isString`, `isNull`, `isNil`,
-`isObject`, and the bare `_.isNil`) with local one-liner helpers. Lodash is not
-a dependency.
+- The importer has **zero runtime dependencies** beyond `js-yaml` — lodash is
+  not used.
+- `includePaths` are split on the platform path delimiter (`;` on Windows,
+  `:` on POSIX), matching how `sass`/`node-sass` join them.

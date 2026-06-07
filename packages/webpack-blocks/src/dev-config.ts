@@ -15,6 +15,8 @@ export function devConfig(options: DevOptions): WebpackConfig {
     publicPath = "/",
     sourceMaps = true,
     port = 3000,
+    host,
+    open = false,
     proxy = {},
     extra = {},
   } = options;
@@ -41,6 +43,8 @@ export function devConfig(options: DevOptions): WebpackConfig {
     ],
     devServer: {
       port,
+      ...(host != null ? { host } : {}),
+      open,
       hot: true,
       historyApiFallback: true,
       proxy: proxyEntries,
