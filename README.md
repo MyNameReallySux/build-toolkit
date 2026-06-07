@@ -58,7 +58,8 @@ test-app/          E2E harness — real webpack build asserted in CI
 
 ## Development
 
-Requirements: Node ≥ 20, pnpm 11.
+Requirements: Node ≥ 22.13 (a pnpm 11 requirement — the published packages
+themselves support Node ≥ 20), pnpm 11.
 
 ```sh
 pnpm install

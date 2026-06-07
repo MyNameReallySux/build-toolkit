@@ -4,7 +4,9 @@ Thanks for your interest in contributing!
 
 ## Setup
 
-Requirements: **Node ≥ 20** and **pnpm 11** (`corepack enable` is the easiest way).
+Requirements: **Node ≥ 22.13** and **pnpm 11** (`corepack enable` is the
+easiest way). The published packages support Node ≥ 20; the higher floor for
+development comes from pnpm 11 itself.
 
 ```sh
 git clone <repo-url>
