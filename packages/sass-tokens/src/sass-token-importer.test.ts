@@ -197,6 +197,23 @@ describe("createTokenImporter", () => {
     ).toThrow(/could not resolve/i);
   });
 
+  it("supports a custom variable prefix", () => {
+    const dir = setupDir();
+    try {
+      writeFileSync(
+        join(dir, "branded.yml"),
+        ["props:", "  size: 4px"].join("\n"),
+        "utf8",
+      );
+      const importer = createTokenImporter({ prefix: "tokens-" });
+      const sassContext: SassContext = { options: { includePaths: dir } };
+      const result = callImporter(importer, sassContext, "branded.yml", "stdin");
+      expect((result as { contents: string }).contents).toContain("$tokens-branded:");
+    } finally {
+      teardown(dir);
+    }
+  });
+
   it("resolves across multiple includePaths joined with the platform delimiter (regression)", () => {
     const dir = setupDir();
     try {

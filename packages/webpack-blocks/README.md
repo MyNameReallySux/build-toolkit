@@ -112,13 +112,13 @@ export default merge(
 
 | Factory | Purpose |
 |---|---|
-| `makeJavaScriptRules()` | esbuild-loader for TS/JS; transpiles ESM-only `@visx` / `d3-*` packages |
+| `makeJavaScriptRules(opts?)` | esbuild-loader for TS/JS; `transpileModules` option for ESM-only packages (default `@visx` / `d3-*`) |
 | `makeCssRules(opts)` | Plain CSS + CSS Modules with deterministic hash; `localIdentHashSalt` option (default `'app'`) |
 | `makeImageRule()` | `asset/resource` for png/jpg/gif |
 | `makeSvgRule()` | `@svgr/webpack` — SVG as React components |
 | `makeGlslShaderRule()` | `ts-shader-loader` for GLSL/vert/frag |
 | `makeFontRule()` | `asset/resource` for woff/woff2/eot/ttf/otf |
-| `makeBaseBlock(opts)` | Combines all rule factories; sets `entry`, `output`, `mode` |
+| `makeBaseBlock(opts)` | Combines all rule factories; configurable `entry` (default `./src/index.tsx`), `output`, `mode`, `transpileModules` |
 | `makeSassBlock(opts)` | Sass + CSS Modules rules; optional `customImporter` + `tokenMap` → `DefinePlugin` |
 | `makeResolverBlock(opts)` | `tsconfig-paths-webpack-plugin`, standard `extensions`, `path-browserify` fallback |
 | `makeHtmlWebpackPluginBlock(opts)` | `html-webpack-plugin`; `title` is **required** |

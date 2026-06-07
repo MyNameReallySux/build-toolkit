@@ -284,14 +284,23 @@ function convertEntriesToSass(entries: [string, string][]): string {
 function convertProcessedTokensToSass(
   contents: TokenFileContent,
   file: FileContext<TokenFileContent>,
+  prefix: string,
 ): string {
-  const mapEntries = createSassMapEntries(contents, file, { prefix: "yml-" });
+  const mapEntries = createSassMapEntries(contents, file, { prefix });
   return convertEntriesToSass(mapEntries);
 }
 
+/** Options for {@link createTokenImporter}. */
+export type CreateTokenImporterOptions = {
+  /**
+   * Prefix for the emitted SCSS variable names
+   * (`$<prefix><file-stem>` / `$<prefix><file-stem>--meta`).
+   * Defaults to `"yml-"`.
+   */
+  prefix?: string;
+};
+
 /**
- * Public API
- *
  * Creates a synchronous Sass custom importer that resolves `*.yml` / `*.yaml`
  * imports by converting their `{props, meta}` structure to SCSS variable
  * declarations.
@@ -303,11 +312,13 @@ function convertProcessedTokensToSass(
  * { importer: createTokenImporter() }
  * ```
  */
-export function createTokenImporter(): SyncSassImporter {
-  const ymlPattern = /\.ya?ml$/gi;
+export function createTokenImporter(
+  importerOptions: CreateTokenImporterOptions = {},
+): SyncSassImporter {
+  const { prefix = "yml-" } = importerOptions;
+  const ymlPattern = /\.ya?ml$/i;
 
   const sassTokenImporter: SyncSassImporter = function (url, prev) {
-    ymlPattern.lastIndex = 0;
     if (!ymlPattern.test(url)) {
       return null;
     }
@@ -322,7 +333,11 @@ export function createTokenImporter(): SyncSassImporter {
     );
     const file = readTokenFile(requestPath);
     const processedContent = processTokenFile(file);
-    const sassContent = convertProcessedTokensToSass(processedContent, file);
+    const sassContent = convertProcessedTokensToSass(
+      processedContent,
+      file,
+      prefix,
+    );
 
     return { contents: sassContent };
   };

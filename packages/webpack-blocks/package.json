@@ -42,21 +42,31 @@
     "webpack": "^5.0.0"
   },
   "peerDependencies": {
+    "@svgr/webpack": ">=8.0.0",
+    "css-loader": ">=6.0.0",
     "css-minimizer-webpack-plugin": ">=5.0.0",
     "esbuild-loader": ">=4.0.0",
     "loader-utils": ">=3.0.0",
     "mini-css-extract-plugin": ">=2.0.0",
+    "sass-loader": ">=13.0.0",
+    "style-loader": ">=3.0.0",
     "terser-webpack-plugin": ">=5.0.0",
+    "ts-shader-loader": ">=2.0.0",
     "tsconfig-paths-webpack-plugin": ">=4.0.0",
     "webpack": "^5.0.0",
     "webpack-dev-server": "^4.0.0 || ^5.0.0"
   },
   "peerDependenciesMeta": {
+    "@svgr/webpack": { "optional": true },
+    "css-loader": { "optional": true },
     "css-minimizer-webpack-plugin": { "optional": true },
     "esbuild-loader": { "optional": true },
     "loader-utils": { "optional": true },
     "mini-css-extract-plugin": { "optional": true },
+    "sass-loader": { "optional": true },
+    "style-loader": { "optional": true },
     "terser-webpack-plugin": { "optional": true },
+    "ts-shader-loader": { "optional": true },
     "tsconfig-paths-webpack-plugin": { "optional": true },
     "webpack-dev-server": { "optional": true }
   }

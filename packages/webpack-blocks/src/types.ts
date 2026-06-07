@@ -18,6 +18,10 @@ export interface BuildOptions {
 export interface DevOptions extends BuildOptions {
   /** Dev server port. Default: `3000`. */
   port?: number;
+  /** Dev server host. Default: webpack-dev-server's own default (`localhost`). */
+  host?: string;
+  /** Open the browser after the server starts. Default: `false`. */
+  open?: boolean;
   /** Proxy target for API requests. */
   proxy?: Record<string, string>;
 }

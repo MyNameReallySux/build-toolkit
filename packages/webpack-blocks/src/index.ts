@@ -19,6 +19,7 @@ export {
   makeResolveLoadersBlock,
 } from "./webpack-blocks.js";
 export type {
+  MakeJavaScriptRulesOptions,
   MakeCssRulesOptions,
   MakeBaseBlockOptions,
   MakeSassBlockOptions,

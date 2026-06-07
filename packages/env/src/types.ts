@@ -1,54 +1,25 @@
-// ─── Primitive helpers ────────────────────────────────────────────────────────
+// ─── General helpers ──────────────────────────────────────────────────────────
 
-export type StringOrNumber = string | number;
-export type Key = string | number | symbol;
-export type Id = number;
-
-export type PrimitiveValue = string | number | boolean;
-export type PrimitiveValueOrDate = string | number | boolean | Date;
-
+/** The empty-string literal type. */
 export type EmptyString = "";
-export type Lambda = (...args: unknown[]) => unknown;
 
-// ─── Tuple / map ─────────────────────────────────────────────────────────────
-
-export type Pair<T> = [T, T];
+/** A `[key, value]` tuple, as produced by `Object.entries`. */
 export type Entry<K = string, V = unknown> = [K, V];
-export type KeyValue<K, V> = { key: K; value: V };
+
+/** A string-keyed map with values of type `T` (every key present). */
 export type ObjectMap<T> = { [key: string]: T };
-export type DoubleObjectMap<T> = ObjectMap<ObjectMap<T>>;
 
-/** A partial string-keyed map — the canonical `Dictionary` used throughout this package. */
+/**
+ * A partial string-keyed map — the canonical `Dictionary` used throughout
+ * this package. Unlike {@link ObjectMap}, any key access may be `undefined`.
+ */
 export type Dictionary<T> = Partial<ObjectMap<T>>;
-export type DoubleDictionary<T> = Dictionary<Dictionary<T>>;
-export type KeyedTypeMap<K extends string | number | symbol, T> = {
-  [key in K]: T;
-};
-export type KeyedTypeDictionary<K extends string | number | symbol, T> = Partial<
-  { [key in K]: T }
->;
 
-// ─── Option helpers ───────────────────────────────────────────────────────────
-
+/** `T`, or a fallback type `U` (defaults to `undefined`). */
 export type Optional<T, U = undefined> = T | U;
-export type Without<T, K> = { [L in Exclude<keyof T, K>]: T[L] };
-export type PartialBy<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
-export type Options<T> = Optional<Partial<T>>;
 
-export type Changes<T, K extends string = "id"> = Partial<Without<T, K>> & {
-  [key in K]: Id;
-};
-export type NonNullableFields<T> = {
-  [P in keyof T]-?: NonNullableFields<NonNullable<T[P]>>;
-};
-export type DeepPartial<T> = {
-  [P in keyof T]?: T[P] extends Array<infer U>
-    ? Array<DeepPartial<U>>
-    : T[P] extends ReadonlyArray<infer U>
-      ? ReadonlyArray<DeepPartial<U>>
-      : DeepPartial<T[P]>;
-};
-export type DeepOptions<T> = Optional<DeepPartial<T>>;
+/** An optional, partial options object — the common signature for `options` parameters. */
+export type Options<T> = Optional<Partial<T>>;
 
 // ─── Env-specific ─────────────────────────────────────────────────────────────
 
@@ -65,7 +36,13 @@ export interface LoadEnvOptions {
 
 /** Options for `readAndValidateEnvironment`. */
 export type ReadAndValidateEnvironmentOptions = {
+  /** Base path of the .env file family. Defaults to `<cwd>/.env`. */
   dotenvPath: string;
+  /**
+   * Extra dotenv file names loaded **before** (i.e. taking precedence over)
+   * the standard `.env.<NODE_ENV>[.local]` family. The literal `.env`
+   * segment in each name is substituted with `dotenvPath`.
+   */
   dotenvFiles: string[];
 };
 
@@ -80,7 +57,10 @@ export type ReadAndValidateEnvironmentOptions = {
  * pass `allowedEnvPatterns: [/^REACT_APP_/]` explicitly.
  */
 export type GetClientEnvironmentOptions = {
+  /** Public URL prefix exposed as `PUBLIC_URL`. Defaults to `"/"`. */
   publicUrl: string;
+  /** Exact env-var names to always include (e.g. `["SENTRY_DSN"]`). */
   allowedEnvKeys: string[];
+  /** Patterns matched against env-var names (e.g. `[/^MY_APP_/]`). */
   allowedEnvPatterns: RegExp[];
 };
