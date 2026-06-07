@@ -1,0 +1,62 @@
+{
+  "name": "@build-toolkit/webpack-blocks",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "bin": {
+    "webpack-build": "./dist/bin/webpack-build.js",
+    "webpack-dev": "./dist/bin/webpack-dev.js"
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "check:types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@build-toolkit/env": "workspace:^",
+    "chalk": "^5.0.0",
+    "html-webpack-plugin": "^5.0.0",
+    "webpack-merge": "^5.0.0"
+  },
+  "devDependencies": {
+    "@types/loader-utils": "^3.0.0",
+    "@types/node": "^20.0.0",
+    "css-minimizer-webpack-plugin": "^7.0.0",
+    "esbuild-loader": "^4.0.0",
+    "loader-utils": "^3.0.0",
+    "mini-css-extract-plugin": "^2.0.0",
+    "terser-webpack-plugin": "^5.0.0",
+    "tsconfig-paths-webpack-plugin": "^4.0.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.0.0",
+    "vitest": "^2.0.0",
+    "webpack": "^5.0.0"
+  },
+  "peerDependencies": {
+    "css-minimizer-webpack-plugin": ">=5.0.0",
+    "esbuild-loader": ">=4.0.0",
+    "loader-utils": ">=3.0.0",
+    "mini-css-extract-plugin": ">=2.0.0",
+    "terser-webpack-plugin": ">=5.0.0",
+    "tsconfig-paths-webpack-plugin": ">=4.0.0",
+    "webpack": "^5.0.0",
+    "webpack-dev-server": "^4.0.0 || ^5.0.0"
+  },
+  "peerDependenciesMeta": {
+    "css-minimizer-webpack-plugin": { "optional": true },
+    "esbuild-loader": { "optional": true },
+    "loader-utils": { "optional": true },
+    "mini-css-extract-plugin": { "optional": true },
+    "terser-webpack-plugin": { "optional": true },
+    "tsconfig-paths-webpack-plugin": { "optional": true },
+    "webpack-dev-server": { "optional": true }
+  }
+}
