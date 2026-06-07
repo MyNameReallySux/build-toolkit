@@ -1,37 +1,38 @@
-import * as path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import * as path from "node:path";
+import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
 
-import Webpack from 'webpack';
-import HtmlWebpackPlugin from 'html-webpack-plugin';
-import { TsconfigPathsPlugin } from 'tsconfig-paths-webpack-plugin';
-import MiniCssExtractPlugin from 'mini-css-extract-plugin';
-import type { Configuration as DevServerConfiguration } from 'webpack-dev-server';
-import { ensureSlash } from '@build-toolkit/env';
+import Webpack from "webpack";
+import HtmlWebpackPlugin from "html-webpack-plugin";
+import { TsconfigPathsPlugin } from "tsconfig-paths-webpack-plugin";
+import MiniCssExtractPlugin from "mini-css-extract-plugin";
+import type { Configuration as DevServerConfiguration } from "webpack-dev-server";
+import { ensureSlash } from "@build-toolkit/env";
 
-import { getCSSModuleLocalIdent } from './webpack-blocks.utils.js';
-import { EnvToWindowPlugin } from './EnvToWindowPlugin.js';
+import { getCSSModuleLocalIdent } from "./webpack-blocks.utils.js";
+import { EnvToWindowPlugin } from "./EnvToWindowPlugin.js";
 
 const _filename: string = fileURLToPath(import.meta.url);
 const _dirname: string = path.dirname(_filename);
 const _defaultPublicPath: string = ensureSlash(
-  process.env['PUBLIC_URL'] ?? '/',
+  process.env["PUBLIC_URL"] ?? "/",
   true,
 );
-
 
 /** JavaScript / TypeScript rules */
 export function makeJavaScriptRules(): Webpack.RuleSetRule[] {
   /** Packages inside node_modules that need transpiling (e.g. ESM-only). */
-  const TRANSPILE_MODULES = ['@visx', 'd3-.*'];
+  const TRANSPILE_MODULES = ["@visx", "d3-.*"];
+  // [\\/] — match both POSIX and Windows path separators.
   const nodeModulesTranspile = new RegExp(
-    `node_modules/(?:${TRANSPILE_MODULES.join('|')})/`,
+    `node_modules[\\\\/](?:${TRANSPILE_MODULES.join("|")})[\\\\/]`,
   );
 
   return [
     {
       test: /\.[jt]sx?$/,
       exclude: /node_modules/i,
-      loader: 'esbuild-loader',
+      loader: "esbuild-loader",
     },
     {
       test: /\.m?js$/,
@@ -39,14 +40,13 @@ export function makeJavaScriptRules(): Webpack.RuleSetRule[] {
       resolve: { fullySpecified: false },
       use: [
         {
-          loader: 'esbuild-loader',
-          options: { loader: 'js', target: 'es2018' },
+          loader: "esbuild-loader",
+          options: { loader: "js", target: "es2018" },
         },
       ],
     },
   ];
 }
-
 
 /** CSS rules */
 export type MakeCssRulesOptions = {
@@ -64,18 +64,18 @@ export function makeCssRules(
     cwd = _dirname,
     publicPath = _defaultPublicPath,
     shouldExtractCss = false,
-    localIdentHashSalt = 'app',
+    localIdentHashSalt = "app",
   } = options;
 
   const styleLoader = shouldExtractCss
     ? { loader: MiniCssExtractPlugin.loader, options: { publicPath } }
-    : 'style-loader';
+    : "style-loader";
 
   return [
     {
       test: /\.css$/i,
       exclude: /\.module\.css$/i,
-      use: [styleLoader, 'css-loader'],
+      use: [styleLoader, "css-loader"],
     },
     {
       test: /\.module\.css$/i,
@@ -83,12 +83,12 @@ export function makeCssRules(
       use: [
         styleLoader,
         {
-          loader: 'css-loader',
+          loader: "css-loader",
           options: {
             modules: {
-              mode: 'local',
+              mode: "local",
               getLocalIdent: getCSSModuleLocalIdent,
-              localIdentContext: path.resolve(cwd, 'src'),
+              localIdentContext: path.resolve(cwd, "src"),
               localIdentHashSalt,
             },
           },
@@ -98,13 +98,12 @@ export function makeCssRules(
   ];
 }
 
-
 /** Image / font / shader rules */
 export function makeImageRule(): Webpack.RuleSetRule {
   return {
     test: /\.(png|jpg|jpeg|gif)$/i,
-    type: 'asset/resource',
-    generator: { filename: 'assets/images/[name].[hash][ext][query]' },
+    type: "asset/resource",
+    generator: { filename: "assets/images/[name].[hash][ext][query]" },
   };
 }
 
@@ -114,7 +113,7 @@ export function makeSvgRule(): Webpack.RuleSetRule {
     issuer: /\.[jt]sx?$/,
     use: [
       {
-        loader: '@svgr/webpack',
+        loader: "@svgr/webpack",
         options: { typescript: true, svgo: false },
       },
     ],
@@ -124,22 +123,21 @@ export function makeSvgRule(): Webpack.RuleSetRule {
 export function makeGlslShaderRule(): Webpack.RuleSetRule {
   return {
     test: /\.(glsl|vert|frag)$/,
-    loader: 'ts-shader-loader',
+    loader: "ts-shader-loader",
   };
 }
 
 export function makeFontRule(): Webpack.RuleSetRule {
   return {
     test: /\.(woff|woff2|eot|ttf|otf)$/i,
-    type: 'asset/resource',
-    generator: { filename: 'assets/fonts/[name][ext][query]' },
+    type: "asset/resource",
+    generator: { filename: "assets/fonts/[name][ext][query]" },
   };
 }
 
-
 /** Base block */
 export type MakeBaseBlockOptions = {
-  mode: 'development' | 'production';
+  mode: "development" | "production";
   outputPath: string;
   outputFilename: string;
   assetModuleFilename: string;
@@ -153,19 +151,19 @@ export function makeBaseBlock(
   options: Partial<MakeBaseBlockOptions> = {},
 ): Webpack.Configuration {
   const {
-    mode = 'development',
-    outputPath = path.resolve(_dirname, 'dist'),
-    outputFilename = 'assets/[name].js',
-    assetModuleFilename = 'assets/[name].[hash][ext][query]',
+    mode = "development",
+    outputPath = path.resolve(_dirname, "dist"),
+    outputFilename = "assets/[name].js",
+    assetModuleFilename = "assets/[name].[hash][ext][query]",
     cwd = _dirname,
     publicPath = _defaultPublicPath,
     shouldExtractCss = false,
-    localIdentHashSalt = 'app',
+    localIdentHashSalt = "app",
   } = options;
 
   return {
     mode,
-    entry: { index: './src/index.tsx' },
+    entry: { index: "./src/index.tsx" },
     output: {
       path: outputPath,
       filename: outputFilename,
@@ -185,7 +183,6 @@ export function makeBaseBlock(
     },
   };
 }
-
 
 /** Sass block */
 export type MakeSassBlockOptions = {
@@ -212,37 +209,37 @@ export function makeSassBlock(
   options: Partial<MakeSassBlockOptions> = {},
 ): Webpack.Configuration {
   const {
-    nodeModulesPath = './node_modules',
-    sassPath = './src/sass',
-    tokensPath = './src/tokens',
+    nodeModulesPath = "./node_modules",
+    sassPath = "./src/sass",
+    tokensPath = "./src/tokens",
     cwd = _dirname,
     publicPath = _defaultPublicPath,
     shouldExtractCss = false,
-    localIdentHashSalt = 'app',
+    localIdentHashSalt = "app",
     customImporter,
     tokenMap,
   } = options;
 
   const styleLoader = shouldExtractCss
     ? { loader: MiniCssExtractPlugin.loader, options: { publicPath } }
-    : 'style-loader';
+    : "style-loader";
 
   const sassOptions: Record<string, unknown> = {
     includePaths: [nodeModulesPath, sassPath, tokensPath],
   };
   if (customImporter != null) {
-    sassOptions['importer'] = [customImporter];
+    sassOptions["importer"] = [customImporter];
   }
 
   const sassLoaderEntry = {
-    loader: 'sass-loader',
+    loader: "sass-loader",
     options: { sassOptions },
   };
 
   const cssModuleOptions = {
-    mode: 'local',
+    mode: "local",
     getLocalIdent: getCSSModuleLocalIdent,
-    localIdentContext: path.resolve(cwd, 'src'),
+    localIdentContext: path.resolve(cwd, "src"),
     localIdentHashSalt,
   };
 
@@ -250,7 +247,7 @@ export function makeSassBlock(
   if (tokenMap != null) {
     plugins.push(
       new Webpack.DefinePlugin({
-        TOKENS: JSON.stringify(tokenMap).replaceAll(/""/gi, '"'),
+        TOKENS: JSON.stringify(tokenMap),
       }),
     );
   }
@@ -261,7 +258,7 @@ export function makeSassBlock(
         {
           test: /\.s[ac]ss$/i,
           exclude: /\.module\.s[ac]ss/i,
-          use: [styleLoader, 'css-loader', sassLoaderEntry],
+          use: [styleLoader, "css-loader", sassLoaderEntry],
         },
         {
           test: /\.module\.s[ac]ss$/i,
@@ -269,7 +266,7 @@ export function makeSassBlock(
           use: [
             styleLoader,
             {
-              loader: 'css-loader',
+              loader: "css-loader",
               options: { modules: cssModuleOptions },
             },
             sassLoaderEntry,
@@ -281,7 +278,6 @@ export function makeSassBlock(
   };
 }
 
-
 /** Resolver block */
 export type MakeResolverBlockOptions = {
   tsConfigFilePath: string;
@@ -290,20 +286,19 @@ export type MakeResolverBlockOptions = {
 export function makeResolverBlock(
   options: Partial<MakeResolverBlockOptions> = {},
 ): Webpack.Configuration {
-  const { tsConfigFilePath = './tsconfig.json' } = options;
+  const { tsConfigFilePath = "./tsconfig.json" } = options;
 
   return {
-    target: 'web',
+    target: "web",
     resolve: {
-      extensions: ['.js', '.ts', '.jsx', '.tsx', '.json'],
-      mainFields: ['browser', 'module', 'main'],
+      extensions: [".js", ".ts", ".jsx", ".tsx", ".json"],
+      mainFields: ["browser", "module", "main"],
       plugins: [new TsconfigPathsPlugin({ configFile: tsConfigFilePath })],
       fallback: {
-        // eslint-disable-next-line @typescript-eslint/no-require-imports
         path: (() => {
           try {
-            // eslint-disable-next-line @typescript-eslint/no-require-imports
-            return require.resolve('path-browserify');
+            // This file ships as ESM — `require` only exists via createRequire.
+            return createRequire(import.meta.url).resolve("path-browserify");
           } catch {
             return false; // webpack will skip the fallback when false
           }
@@ -312,7 +307,6 @@ export function makeResolverBlock(
     },
   };
 }
-
 
 /** HtmlWebpackPlugin block */
 export type MakeHtmlWebpackPluginBlockOptions = {
@@ -328,7 +322,7 @@ export function makeHtmlWebpackPluginBlock(
 ): Webpack.Configuration {
   const {
     title,
-    templateFilename = './src/html/index.ejs',
+    templateFilename = "./src/html/index.ejs",
     publicPath = _defaultPublicPath,
     shouldMinify = false,
   } = options;
@@ -338,11 +332,11 @@ export function makeHtmlWebpackPluginBlock(
   return {
     plugins: [
       new HtmlWebpackPlugin({
-        inject: 'body',
-        scriptLoading: 'defer',
-        chunks: ['index'],
+        inject: "body",
+        scriptLoading: "defer",
+        chunks: ["index"],
         title,
-        filename: 'index.html',
+        filename: "index.html",
         template: templateFilename,
         publicPath: sanitizedPublicPath,
         ...(shouldMinify
@@ -365,26 +359,24 @@ export function makeHtmlWebpackPluginBlock(
   };
 }
 
-
 /** EnvironmentPlugin block */
 export type MakeEnvironmentPluginBlockOptions = {
-  mode: 'development' | 'production';
+  mode: "development" | "production";
   cwd: string;
 };
 
 export function makeEnvironmentPluginBlock(
   options: Partial<MakeEnvironmentPluginBlockOptions> = {},
 ): Webpack.Configuration {
-  const { mode = 'development' } = options;
+  const { mode = "development" } = options;
 
   return {
     plugins: [
-      mode !== 'production' &&
-        EnvToWindowPlugin({ mode, outputFile: 'env-config.js' }),
+      mode !== "production" &&
+      EnvToWindowPlugin({ mode, outputFile: "env-config.js" }),
     ].filter(Boolean) as Webpack.WebpackPluginInstance[],
   };
 }
-
 
 /** Node globals block */
 export function makeNodeBlock(): DevServerConfiguration & Webpack.Configuration {
@@ -396,14 +388,13 @@ export function makeNodeBlock(): DevServerConfiguration & Webpack.Configuration 
   };
 }
 
-
 /** ResolveLoaders block */
 export function makeResolveLoadersBlock(
   additionalModulePaths: string[] = [],
 ): Webpack.Configuration {
   return {
     resolveLoader: {
-      modules: ['node_modules', ...additionalModulePaths],
+      modules: ["node_modules", ...additionalModulePaths],
       symlinks: true,
     },
   };

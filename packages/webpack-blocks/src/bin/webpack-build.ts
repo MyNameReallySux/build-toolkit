@@ -12,13 +12,13 @@
  * --pkg     Path to package.json. Defaults to <cwd>/package.json. Used for
  *           the build-complete log line.
  */
-import { createRequire } from 'node:module';
-import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
-import { resolve, join } from 'node:path';
+import { createRequire } from "node:module";
+import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { resolve, join } from "node:path";
+import { pathToFileURL } from "node:url";
 
 const require = createRequire(import.meta.url);
-
 
 /** Arg parsing */
 const argv = process.argv.slice(2);
@@ -29,22 +29,21 @@ let pkgArg: string | undefined;
 
 for (let i = 0; i < argv.length; i++) {
   const arg = argv[i]!;
-  if (arg === '--config' && argv[i + 1] != null) {
+  if (arg === "--config" && argv[i + 1] != null) {
     configArg = argv[++i];
-  } else if (arg === '--pkg' && argv[i + 1] != null) {
+  } else if (arg === "--pkg" && argv[i + 1] != null) {
     pkgArg = argv[++i];
   } else {
     passthrough.push(arg);
   }
 }
 
-
 /** Config discovery */
 const CONFIG_CANDIDATES = [
-  'webpack.config.ts',
-  'webpack.config.js',
-  'webpack.config.mjs',
-  'webpack.config.cjs',
+  "webpack.config.ts",
+  "webpack.config.js",
+  "webpack.config.mjs",
+  "webpack.config.cjs",
 ];
 
 function resolveConfig(cwd: string, explicit?: string): string {
@@ -64,17 +63,16 @@ function resolveConfig(cwd: string, explicit?: string): string {
 
   console.error(
     `webpack-build: no webpack config found in '${cwd}'. ` +
-      `Tried: ${CONFIG_CANDIDATES.join(', ')}. ` +
-      `Pass --config <path> to specify one explicitly.`,
+    `Tried: ${CONFIG_CANDIDATES.join(", ")}. ` +
+    `Pass --config <path> to specify one explicitly.`,
   );
   process.exit(1);
 }
 
-
 /** Package.json name/version for the completion banner */
 function readPkg(pkgPath: string): { name?: string; version?: string } {
   try {
-    return JSON.parse(readFileSync(pkgPath, 'utf8')) as {
+    return JSON.parse(readFileSync(pkgPath, "utf8")) as {
       name?: string;
       version?: string;
     };
@@ -83,56 +81,57 @@ function readPkg(pkgPath: string): { name?: string; version?: string } {
   }
 }
 
-
 /** Main */
 const cwd = process.cwd();
 const configPath = resolveConfig(cwd, configArg);
-const pkgPath = pkgArg ?? join(cwd, 'package.json');
+const pkgPath = pkgArg ?? join(cwd, "package.json");
 const pkg = readPkg(pkgPath);
 
-const isTs = configPath.endsWith('.ts');
-let webpackBin: string;
-try {
-  webpackBin = require.resolve('webpack/bin/webpack.js');
-} catch {
-  console.error('webpack-build: webpack is not installed.');
+const isTs = configPath.endsWith(".ts");
+
+/** Resolve a module from the consumer project first, then from this package. */
+function resolveFrom(specifier: string): string | undefined {
+  try {
+    return require.resolve(specifier, { paths: [cwd] });
+  } catch {
+    try {
+      return require.resolve(specifier);
+    } catch {
+      return undefined;
+    }
+  }
+}
+
+const webpackBin = resolveFrom("webpack/bin/webpack.js");
+if (webpackBin == null) {
+  console.error("webpack-build: webpack is not installed.");
   process.exit(1);
 }
 
 const nodeArgs: string[] = [];
 
-// If the config is TypeScript, try to use jiti as a loader.
+// If the config is TypeScript, try to use jiti (v2+) as a loader.
 if (isTs) {
-  let jitiLoader: string | undefined;
-  try {
-    // jiti v2+ ships a register hook
-    jitiLoader = require.resolve('jiti/register');
-  } catch {
-    try {
-      // jiti v1 fallback
-      jitiLoader = require.resolve('jiti/dist/node-cjs-hooks.cjs');
-    } catch {
-      // not available
-    }
-  }
+  const jitiLoader = resolveFrom("jiti/register");
   if (jitiLoader != null) {
-    nodeArgs.push(`--import`, jitiLoader);
+    // --import requires a URL, not a raw path (breaks on Windows otherwise).
+    nodeArgs.push("--import", pathToFileURL(jitiLoader).href);
   } else {
     console.warn(
-      'webpack-build: TypeScript config detected but `jiti` is not installed. ' +
-        'Either install jiti or pre-compile your config to JS.',
+      "webpack-build: TypeScript config detected but `jiti` is not installed. " +
+      "Either install jiti (v2+) or pre-compile your config to JS.",
     );
   }
 }
 
 const env: NodeJS.ProcessEnv = {
   ...process.env,
-  NODE_ENV: process.env['NODE_ENV'] ?? 'production',
+  NODE_ENV: process.env["NODE_ENV"] ?? "production",
 };
 
 if (pkg.name != null || pkg.version != null) {
   console.log(
-    `Building ${pkg.name ?? '(unknown)'}@${pkg.version ?? '(unknown)'}...`,
+    `Building ${pkg.name ?? "(unknown)"}@${pkg.version ?? "(unknown)"}...`,
   );
 }
 
@@ -141,13 +140,13 @@ const result = spawnSync(
   [
     ...nodeArgs,
     webpackBin,
-    '--mode',
-    'production',
-    '--config',
+    "--mode",
+    "production",
+    "--config",
     configPath,
     ...passthrough,
   ],
-  { stdio: 'inherit', env },
+  { stdio: "inherit", env },
 );
 
 process.exit(result.status ?? 1);

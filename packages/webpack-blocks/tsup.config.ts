@@ -2,7 +2,7 @@ import { defineConfig } from "tsup";
 
 export default defineConfig({
   entry: {
-    index: "src/index.ts",
+    "index": "src/index.ts",
     "bin/webpack-build": "src/bin/webpack-build.ts",
     "bin/webpack-dev": "src/bin/webpack-dev.ts",
   },

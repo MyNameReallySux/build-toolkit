@@ -5,11 +5,13 @@
  */
 import { writeFileSync, unlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, delimiter } from "node:path";
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 
 import { readDotEnvFile, filterOutEmptyStrings, extractEnvironmentVariables } from "./dot-env.js";
 import { getClientEnvironment } from "./env.js";
+import { isEntryDefinedAndHasValue } from "./type-guards.js";
+import { getNodeModulePaths, getServedPath } from "./functions.js";
 
 const tmp = (name: string) =>
   join(tmpdir(), `build-toolkit-env-parse-${name}`);
@@ -74,8 +76,8 @@ describe("filterOutEmptyStrings", () => {
     expect(result).toEqual({ A: "real" });
   });
 
-  it('removes quoted-empty values ("")', () => {
-    const result = filterOutEmptyStrings({ A: "real", B: '""' });
+  it("removes quoted-empty values (\"\")", () => {
+    const result = filterOutEmptyStrings({ A: "real", B: "\"\"" });
     expect(result).toEqual({ A: "real" });
   });
 
@@ -155,7 +157,7 @@ describe("getClientEnvironment", () => {
       allowedEnvPatterns: [/^MY_APP_/],
     });
     const val = stringified["process.env"]["MY_APP_HOST"];
-    expect(val).toBe('"http://localhost:3000"');
+    expect(val).toBe("\"http://localhost:3000\"");
   });
 
   it("does not include REACT_APP_ keys without an explicit pattern (migration check)", () => {
@@ -225,5 +227,66 @@ describe("extractEnvironmentVariables", () => {
     });
     expect("EXTRA_KEY" in result).toBe(false);
     expect("DECLARED" in result).toBe(true);
+  });
+});
+
+// ─── Regression tests for review fixes ───────────────────────────────────────
+
+describe("isEntryDefinedAndHasValue (regression)", () => {
+  it("matches only entries whose value equals the target", () => {
+    const hasOne = isEntryDefinedAndHasValue("one");
+    expect(hasOne(["a", "one"])).toBe(true);
+    expect(hasOne(["a", "two"])).toBe(false);
+  });
+
+  it("rejects entries with undefined key or value", () => {
+    const hasUndefined = isEntryDefinedAndHasValue<string | undefined>(undefined);
+    // Previously `isDefined(entry)` was checked (always true for a tuple),
+    // so an [undefined, undefined] entry incorrectly passed.
+    expect(hasUndefined([undefined, undefined])).toBe(false);
+  });
+});
+
+describe("getNodeModulePaths (regression)", () => {
+  const original = process.env["NODE_PATH"];
+
+  afterEach(() => {
+    if (original === undefined) delete process.env["NODE_PATH"];
+    else process.env["NODE_PATH"] = original;
+  });
+
+  it("includes NODE_PATH entries (concat result was previously discarded)", () => {
+    process.env["NODE_PATH"] = ["/alpha", "/beta"].join(delimiter);
+    const paths = getNodeModulePaths();
+    expect(paths).toEqual(["node_modules", "/alpha", "/beta"]);
+  });
+
+  it("returns just node_modules when NODE_PATH is unset", () => {
+    delete process.env["NODE_PATH"];
+    expect(getNodeModulePaths()).toEqual(["node_modules"]);
+  });
+});
+
+describe("getServedPath", () => {
+  const original = process.env["PUBLIC_URL"];
+
+  afterEach(() => {
+    if (original === undefined) delete process.env["PUBLIC_URL"];
+    else process.env["PUBLIC_URL"] = original;
+  });
+
+  it("extracts the pathname from an absolute public URL", () => {
+    process.env["PUBLIC_URL"] = "https://cdn.example.com/app";
+    expect(getServedPath()).toBe("/app/");
+  });
+
+  it("handles a bare path public URL", () => {
+    process.env["PUBLIC_URL"] = "/my-app";
+    expect(getServedPath()).toBe("/my-app/");
+  });
+
+  it("defaults to / when PUBLIC_URL is unset", () => {
+    delete process.env["PUBLIC_URL"];
+    expect(getServedPath()).toBe("/");
   });
 });

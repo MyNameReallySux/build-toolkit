@@ -11,13 +11,13 @@
  * --required-file  Paths that must exist before the server starts. Can be
  *                  repeated. Equivalent to the old REQUIRED_FILES list.
  */
-import { createRequire } from 'node:module';
-import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
-import { resolve, join } from 'node:path';
+import { createRequire } from "node:module";
+import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import { resolve, join } from "node:path";
+import { pathToFileURL } from "node:url";
 
 const require = createRequire(import.meta.url);
-
 
 /** Arg parsing */
 const argv = process.argv.slice(2);
@@ -28,15 +28,14 @@ const requiredFiles: string[] = [];
 
 for (let i = 0; i < argv.length; i++) {
   const arg = argv[i]!;
-  if (arg === '--config' && argv[i + 1] != null) {
+  if (arg === "--config" && argv[i + 1] != null) {
     configArg = argv[++i];
-  } else if (arg === '--required-file' && argv[i + 1] != null) {
+  } else if (arg === "--required-file" && argv[i + 1] != null) {
     requiredFiles.push(argv[++i] as string);
   } else {
     passthrough.push(arg);
   }
 }
-
 
 // Required-file check
 for (const filePath of requiredFiles) {
@@ -48,13 +47,12 @@ for (const filePath of requiredFiles) {
   }
 }
 
-
 /** Config discovery (same logic as webpack-build) */
 const CONFIG_CANDIDATES = [
-  'webpack.config.ts',
-  'webpack.config.js',
-  'webpack.config.mjs',
-  'webpack.config.cjs',
+  "webpack.config.ts",
+  "webpack.config.js",
+  "webpack.config.mjs",
+  "webpack.config.cjs",
 ];
 
 function resolveConfig(cwd: string, explicit?: string): string {
@@ -74,54 +72,56 @@ function resolveConfig(cwd: string, explicit?: string): string {
 
   console.error(
     `webpack-dev: no webpack config found in '${cwd}'. ` +
-      `Tried: ${CONFIG_CANDIDATES.join(', ')}. ` +
-      `Pass --config <path> to specify one explicitly.`,
+    `Tried: ${CONFIG_CANDIDATES.join(", ")}. ` +
+    `Pass --config <path> to specify one explicitly.`,
   );
   process.exit(1);
 }
-
 
 /** Main */
 const cwd = process.cwd();
 const configPath = resolveConfig(cwd, configArg);
 
-let webpackBin: string;
-try {
-  webpackBin = require.resolve('webpack/bin/webpack.js');
-} catch {
+/** Resolve a module from the consumer project first, then from this package. */
+function resolveFrom(specifier: string): string | undefined {
+  try {
+    return require.resolve(specifier, { paths: [cwd] });
+  } catch {
+    try {
+      return require.resolve(specifier);
+    } catch {
+      return undefined;
+    }
+  }
+}
+
+const webpackBin = resolveFrom("webpack/bin/webpack.js");
+if (webpackBin == null) {
   console.error(
-    'webpack-dev: webpack is not installed. Add it as a peer dependency.',
+    "webpack-dev: webpack is not installed. Add it as a peer dependency.",
   );
   process.exit(1);
 }
 
-const isTs = configPath.endsWith('.ts');
+const isTs = configPath.endsWith(".ts");
 const nodeArgs: string[] = [];
 
 if (isTs) {
-  let jitiLoader: string | undefined;
-  try {
-    jitiLoader = require.resolve('jiti/register');
-  } catch {
-    try {
-      jitiLoader = require.resolve('jiti/dist/node-cjs-hooks.cjs');
-    } catch {
-      // not available
-    }
-  }
+  const jitiLoader = resolveFrom("jiti/register");
   if (jitiLoader != null) {
-    nodeArgs.push('--import', jitiLoader);
+    // --import requires a URL, not a raw path (breaks on Windows otherwise).
+    nodeArgs.push("--import", pathToFileURL(jitiLoader).href);
   } else {
     console.warn(
-      'webpack-dev: TypeScript config detected but `jiti` is not installed. ' +
-        'Either install jiti or pre-compile your config to JS.',
+      "webpack-dev: TypeScript config detected but `jiti` is not installed. " +
+      "Either install jiti (v2+) or pre-compile your config to JS.",
     );
   }
 }
 
 const env: NodeJS.ProcessEnv = {
   ...process.env,
-  NODE_ENV: process.env['NODE_ENV'] ?? 'development',
+  NODE_ENV: process.env["NODE_ENV"] ?? "development",
 };
 
 const result = spawnSync(
@@ -129,14 +129,14 @@ const result = spawnSync(
   [
     ...nodeArgs,
     webpackBin,
-    'serve',
-    '--mode',
-    'development',
-    '--config',
+    "serve",
+    "--mode",
+    "development",
+    "--config",
     configPath,
     ...passthrough,
   ],
-  { stdio: 'inherit', env },
+  { stdio: "inherit", env },
 );
 
 process.exit(result.status ?? 1);

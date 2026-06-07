@@ -48,7 +48,7 @@ export function isEntryDefinedAndHasValue<V = unknown>(value: V) {
   return function (
     entry: Entry<unknown, Optional<V>>,
   ): entry is Entry<NonNullable<string>, V> {
-    return isDefined(entry) && entry[1] === value;
+    return isEntryDefined(entry) && entry[1] === value;
   };
 }
 

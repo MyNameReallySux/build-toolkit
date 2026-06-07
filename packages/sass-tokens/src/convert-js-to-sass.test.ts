@@ -29,8 +29,8 @@ describe("convertJsToSass", () => {
 
   it("converts a nested object to a Sass map", () => {
     const result = convertJsToSass({ primary: "#3d5afe", size: 16 });
-    expect(result).toContain('"primary": #3d5afe');
-    expect(result).toContain('"size": 16');
+    expect(result).toContain("\"primary\": #3d5afe");
+    expect(result).toContain("\"size\": 16");
     // Wraps in parentheses (Sass map syntax)
     expect(result.startsWith("(")).toBe(true);
     expect(result.endsWith(")")).toBe(true);
@@ -38,8 +38,8 @@ describe("convertJsToSass", () => {
 
   it("handles deeply nested objects", () => {
     const result = convertJsToSass({ color: { primary: "#f00" } });
-    expect(result).toContain('"color"');
-    expect(result).toContain('"primary": #f00');
+    expect(result).toContain("\"color\"");
+    expect(result).toContain("\"primary\": #f00");
   });
 
   it("throws for unsupported types (symbol)", () => {

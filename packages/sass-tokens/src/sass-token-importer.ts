@@ -18,20 +18,18 @@ import * as os from "node:os";
 import yaml from "js-yaml";
 import { convertJsToSass } from "./convert-js-to-sass.js";
 
-
 /** Local helpers — no lodash dependency */
 function isNil(v: unknown): v is null | undefined {
   return v == null;
 }
 
-
 /** Sass importer types (compatible with both sass and node-sass callback APIs) */
 type SassImporterContentResult = { contents: string };
 type SassImporterFileResult = { file: string };
 type SassImporterResult =
-  | null
-  | SassImporterContentResult
-  | SassImporterFileResult;
+  | null |
+  SassImporterContentResult |
+  SassImporterFileResult;
 
 type SemiColonSeparatedString = string;
 type SyncSassImporter = (
@@ -54,7 +52,6 @@ type SassContext = {
   };
 };
 
-
 /** Internal file context */
 type FileContext<T = Record<string, unknown>> = {
   name: string;
@@ -62,7 +59,6 @@ type FileContext<T = Record<string, unknown>> = {
   path: string;
   contents: T;
 };
-
 
 /** Token file schema types */
 type TokenPropValue = string | number;
@@ -79,7 +75,6 @@ export type TokenFileContent = {
   props: TokenProps;
   meta?: TokenMeta;
 };
-
 
 /** File resolution + reading */
 function resolveFileUrl(
@@ -118,7 +113,6 @@ function readTokenFile<T extends TokenFileContent>(
 
   return { name, ext, path: requestPath, contents };
 }
-
 
 /** Token file processing */
 function getPotentiallyNullConfigKeys<O extends TokenPropMap>(
@@ -256,7 +250,6 @@ function processTokenFile(
   );
 }
 
-
 /** SCSS emission */
 type CreateSassMapEntriesOptions = { prefix: string };
 const defaultCSMEOptions: CreateSassMapEntriesOptions = { prefix: "yml-" };
@@ -296,7 +289,6 @@ function convertProcessedTokensToSass(
   return convertEntriesToSass(mapEntries);
 }
 
-
 /**
  * Public API
  *
@@ -321,7 +313,13 @@ export function createTokenImporter(): SyncSassImporter {
     }
 
     const { includePaths } = this.options;
-    const requestPath = resolveFileUrl(includePaths.split(";"), url, prev);
+    // node-sass joins includePaths with the platform path delimiter
+    // (";" on Windows, ":" on POSIX).
+    const requestPath = resolveFileUrl(
+      includePaths.split(path.delimiter),
+      url,
+      prev,
+    );
     const file = readTokenFile(requestPath);
     const processedContent = processTokenFile(file);
     const sassContent = convertProcessedTokensToSass(processedContent, file);

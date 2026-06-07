@@ -1,8 +1,7 @@
-import TerserPlugin from 'terser-webpack-plugin';
-import Webpack from 'webpack';
-import { EsbuildPlugin } from 'esbuild-loader';
-import CssMinimizerPlugin from 'css-minimizer-webpack-plugin';
-
+import TerserPlugin from "terser-webpack-plugin";
+import Webpack from "webpack";
+import { EsbuildPlugin } from "esbuild-loader";
+import CssMinimizerPlugin from "css-minimizer-webpack-plugin";
 
 /** Low-memory build */
 export function makeLowMemoryBlock(options: {
@@ -12,7 +11,7 @@ export function makeLowMemoryBlock(options: {
     parallelism: 2,
     devtool: false,
     cache: {
-      type: 'filesystem',
+      type: "filesystem",
       buildDependencies: { config: [options.filename] },
     },
     optimization: {
@@ -36,13 +35,12 @@ export function makeLowMemoryBlock(options: {
     },
     resolve: {
       symlinks: false,
-      extensions: ['.tsx', '.ts', '.mjs', '.js', '.json'],
+      extensions: [".tsx", ".ts", ".mjs", ".js", ".json"],
     },
-    infrastructureLogging: { level: 'error' },
+    infrastructureLogging: { level: "error" },
     performance: { hints: false },
   };
 }
-
 
 /** Fast (no-minify) build */
 export function makeFastBuildBlock(options: {
@@ -52,7 +50,7 @@ export function makeFastBuildBlock(options: {
     devtool: false,
     parallelism: 1,
     cache: {
-      type: 'filesystem',
+      type: "filesystem",
       buildDependencies: { config: [options.filename] },
     },
     optimization: {
@@ -61,7 +59,6 @@ export function makeFastBuildBlock(options: {
   };
 }
 
-
 /** ESBuild minification (replaces Terser) */
 export function makeEsbuildMinificationBlock(): Webpack.Configuration {
   return {
@@ -69,15 +66,14 @@ export function makeEsbuildMinificationBlock(): Webpack.Configuration {
       minimize: true,
       minimizer: [
         new EsbuildPlugin({
-          target: 'es2018',
+          target: "es2018",
           css: true,
-          legalComments: 'none',
+          legalComments: "none",
         }),
       ],
     },
   };
 }
-
 
 /**
  * Production optimisations
@@ -88,31 +84,31 @@ export function makeEsbuildMinificationBlock(): Webpack.Configuration {
  */
 const FRAMEWORK_CACHE_GROUPS: NonNullable<
   Exclude<
-    NonNullable<Webpack.Configuration['optimization']>['splitChunks'],
+    NonNullable<Webpack.Configuration["optimization"]>["splitChunks"],
     false | undefined
-  >['cacheGroups']
+  >["cacheGroups"]
 > = {
   react: {
     test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/,
-    name: 'react',
+    name: "react",
     priority: 80,
     reuseExistingChunk: true,
   },
   router: {
     test: /[\\/]node_modules[\\/](react-router|react-router-dom|history)[\\/]/,
-    name: 'router',
+    name: "router",
     priority: 70,
     reuseExistingChunk: true,
   },
   redux: {
     test: /[\\/]node_modules[\\/](redux|react-redux|redux-saga|reselect)[\\/]/,
-    name: 'redux',
+    name: "redux",
     priority: 60,
     reuseExistingChunk: true,
   },
   vendor: {
     test: /[\\/]node_modules[\\/]/,
-    name: 'vendor',
+    name: "vendor",
     priority: 0,
     reuseExistingChunk: true,
   },
@@ -120,9 +116,9 @@ const FRAMEWORK_CACHE_GROUPS: NonNullable<
 
 export type OptionalCacheGroups = NonNullable<
   Exclude<
-    NonNullable<Webpack.Configuration['optimization']>['splitChunks'],
+    NonNullable<Webpack.Configuration["optimization"]>["splitChunks"],
     false | undefined
-  >['cacheGroups']
+  >["cacheGroups"]
 >;
 
 export type MakeProdOptimizationsBlockOptions = {
@@ -144,10 +140,10 @@ export function makeProdOptimizationsBlock(
   };
 
   return {
-    devtool: options.shouldOutputSourceMaps ? 'hidden-source-map' : false,
+    devtool: options.shouldOutputSourceMaps ? "hidden-source-map" : false,
 
     cache: {
-      type: 'filesystem',
+      type: "filesystem",
       buildDependencies: { config: [options.filename] },
     },
 
@@ -155,23 +151,23 @@ export function makeProdOptimizationsBlock(
       minimize: true,
       minimizer: [
         new EsbuildPlugin({
-          target: 'es2018',
-          legalComments: 'none',
+          target: "es2018",
+          legalComments: "none",
           css: true,
-          pure: ['invariant', 'invariantDefined', 'warning'],
+          pure: ["invariant", "invariantDefined", "warning"],
         }),
         new CssMinimizerPlugin(),
       ],
       splitChunks: {
-        chunks: 'all',
+        chunks: "all",
         maxInitialRequests: 25,
         minSize: 0,
         enforceSizeThreshold: 120 * 1024,
         cacheGroups,
       },
-      runtimeChunk: 'single',
-      moduleIds: 'deterministic',
-      chunkIds: 'deterministic',
+      runtimeChunk: "single",
+      moduleIds: "deterministic",
+      chunkIds: "deterministic",
       providedExports: true,
       removeAvailableModules: true,
       usedExports: true,
@@ -179,7 +175,7 @@ export function makeProdOptimizationsBlock(
 
     resolve: {
       symlinks: true,
-      extensions: ['.tsx', '.ts', '.mjs', '.js', '.json'],
+      extensions: [".tsx", ".ts", ".mjs", ".js", ".json"],
     },
 
     performance: { hints: false },
