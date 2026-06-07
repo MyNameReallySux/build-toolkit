@@ -1,0 +1,17 @@
+/*
+ * build-toolkit docs theme.
+ *
+ * Kept to Starlight's CSS custom properties so the palette can be aligned
+ * with other Starlight-based docs sites by swapping these token values.
+ */
+:root {
+  --sl-color-accent-low: #1c2741;
+  --sl-color-accent: #3d5afe;
+  --sl-color-accent-high: #b3c2ff;
+}
+
+:root[data-theme="light"] {
+  --sl-color-accent-low: #dbe2ff;
+  --sl-color-accent: #2f48d1;
+  --sl-color-accent-high: #1c2b80;
+}
