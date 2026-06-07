@@ -8,11 +8,10 @@
  */
 import { describe, it, expect } from "vitest";
 import { writeFileSync, mkdirSync, rmSync, existsSync } from "node:fs";
-import { join } from "node:path";
+import { join, delimiter } from "node:path";
 import { tmpdir } from "node:os";
 import { createTokenMap, createTokenImporter } from "./sass-token-importer.js";
 import type { SassImporter } from "./sass-token-importer.js";
-
 
 const tmpBase = join(tmpdir(), "build-toolkit-sass-tokens-test");
 
@@ -40,7 +39,6 @@ function callImporter(
 ) {
   return (importer as (this: SassContext, url: string, prev: string) => ReturnType<typeof importer>).call(ctx, url, prev);
 }
-
 
 describe("createTokenMap", () => {
   it("reads a single token file and returns processed content", () => {
@@ -129,7 +127,6 @@ describe("createTokenMap", () => {
   });
 });
 
-
 describe("YAML token file -> SCSS output (snapshot)", () => {
   it("converts a token file to expected SCSS variable declarations", () => {
     const dir = setupDir();
@@ -166,22 +163,21 @@ describe("YAML token file -> SCSS output (snapshot)", () => {
       // $yml-sample variable should be emitted for props
       expect(contents).toContain("$yml-sample:");
       // Nested color map
-      expect(contents).toContain('"primary": #3d5afe');
-      expect(contents).toContain('"secondary": #e91e63');
+      expect(contents).toContain("\"primary\": #3d5afe");
+      expect(contents).toContain("\"secondary\": #e91e63");
       // Nested spacing map
-      expect(contents).toContain('"sm": 8px');
-      expect(contents).toContain('"md": 16px');
+      expect(contents).toContain("\"sm\": 8px");
+      expect(contents).toContain("\"md\": 16px");
 
       // Meta should produce $yml-sample--meta variable
       expect(contents).toContain("$yml-sample--meta:");
       // colorNames key resolves to ["primary", "secondary"]
-      expect(contents).toContain('"colorNames"');
+      expect(contents).toContain("\"colorNames\"");
     } finally {
       teardown(dir);
     }
   });
 });
-
 
 describe("createTokenImporter", () => {
   it("returns null for non-YAML imports", () => {
@@ -199,5 +195,26 @@ describe("createTokenImporter", () => {
     expect(() =>
       callImporter(importer, sassContext, "missing.yml", "stdin"),
     ).toThrow(/could not resolve/i);
+  });
+
+  it("resolves across multiple includePaths joined with the platform delimiter (regression)", () => {
+    const dir = setupDir();
+    try {
+      writeFileSync(
+        join(dir, "delim.yml"),
+        ["props:", "  size: 4px"].join("\n"),
+        "utf8",
+      );
+      const importer = createTokenImporter();
+      // node-sass joins includePaths with path.delimiter, not always ";".
+      const sassContext: SassContext = {
+        options: { includePaths: ["/nonexistent/path", dir].join(delimiter) },
+      };
+      const result = callImporter(importer, sassContext, "delim.yml", "stdin");
+      expect(result).toHaveProperty("contents");
+      expect((result as { contents: string }).contents).toContain("$yml-delim:");
+    } finally {
+      teardown(dir);
+    }
   });
 });

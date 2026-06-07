@@ -1,6 +1,5 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
-import * as url from "node:url";
 import * as childProcess from "node:child_process";
 
 import * as dotenv from "dotenv";
@@ -73,8 +72,10 @@ export function getPublicPath(
 
 export function getServedPath(): string {
   const publicUrl = getPublicUrl();
+  // WHATWG URL with a dummy base handles both absolute URLs and bare paths
+  // (replaces the deprecated `url.parse`).
   const servedUrl = publicUrl
-    ? (url.parse(publicUrl).pathname ?? "/")
+    ? new URL(publicUrl, "http://placeholder.invalid").pathname
     : "/";
   return ensureSlash(servedUrl, true);
 }
@@ -83,7 +84,7 @@ export function getNodeModulePaths(): string[] {
   const nodeModulePaths = ["node_modules"];
   if (isDefined(process.env["NODE_PATH"])) {
     const nodePathParts = process.env["NODE_PATH"].split(path.delimiter);
-    nodeModulePaths.concat(filterBoolean(nodePathParts));
+    nodeModulePaths.push(...filterBoolean(nodePathParts));
   }
   return nodeModulePaths;
 }
@@ -92,18 +93,13 @@ export function getNodeModulePaths(): string[] {
 
 export function readDotenvFiles(dotenvFiles: string[]): void {
   for (const dotenvFile of dotenvFiles) {
-    try {
-      const fileExists = fs.readFileSync(dotenvFile);
-      if (!fileExists) continue;
+    if (!fs.existsSync(dotenvFile)) continue;
 
-      expand(
-        dotenv.config({
-          path: dotenvFile,
-        }),
-      );
-    } catch {
-      continue;
-    }
+    expand(
+      dotenv.config({
+        path: dotenvFile,
+      }),
+    );
   }
 }
 
@@ -163,8 +159,8 @@ export function isInGitRepository(): boolean {
       stdio: "ignore",
     });
     return true;
-  } catch (e) {
-    console.error(e);
+  } catch {
+    // Not being in a git repo is an expected outcome, not an error.
     return false;
   }
 }
@@ -173,8 +169,8 @@ export function isInMercurialRepository(): boolean {
   try {
     childProcess.execSync("hg --cwd . root", { stdio: "ignore" });
     return true;
-  } catch (e) {
-    console.error(e);
+  } catch {
+    // Not being in a Mercurial repo is an expected outcome, not an error.
     return false;
   }
 }

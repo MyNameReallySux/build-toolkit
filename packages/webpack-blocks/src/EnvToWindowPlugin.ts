@@ -1,10 +1,10 @@
-import * as path from 'node:path';
-import { join } from 'node:path';
-import * as fs from 'node:fs/promises';
-import type * as Webpack from 'webpack';
-import chalk from 'chalk';
-import { loadEnv, serializeEnvToJsAssignment, type LoadEnvOptions } from '@build-toolkit/env';
-
+import * as path from "node:path";
+import { join } from "node:path";
+import { existsSync } from "node:fs";
+import * as fs from "node:fs/promises";
+import type * as Webpack from "webpack";
+import chalk from "chalk";
+import { loadEnv, serializeEnvToJsAssignment, type LoadEnvOptions } from "@build-toolkit/env";
 
 /** Types */
 export type EnvToWindowPluginOptions = {
@@ -19,9 +19,8 @@ export type EnvToWindowPluginOptions = {
   /** Skip reading a `.env` file — only use process.env values. */
   skipDotEnvFile?: boolean;
   /** Build mode. Defaults to `process.env.NODE_ENV`. */
-  mode?: 'development' | 'production';
+  mode?: "development" | "production";
 };
-
 
 /** Plugin factory */
 export function EnvToWindowPlugin(
@@ -31,9 +30,9 @@ export function EnvToWindowPlugin(
     rootPath,
     tplPath,
     publicDir,
-    outputFile = 'env-config.js',
+    outputFile = "env-config.js",
     skipDotEnvFile = false,
-    mode = (process.env['NODE_ENV'] as 'development' | 'production' | undefined) ?? 'development',
+    mode = (process.env["NODE_ENV"] as "development" | "production" | undefined) ?? "development",
   } = options;
 
   return {
@@ -41,23 +40,23 @@ export function EnvToWindowPlugin(
       const effectiveRoot =
         rootPath ?? compiler.options.context ?? process.cwd();
       const effectivePublicDir =
-        publicDir ?? path.resolve(effectiveRoot, 'public');
+        publicDir ?? path.resolve(effectiveRoot, "public");
       const effectiveTplPath =
-        tplPath ?? path.resolve(effectiveRoot, '.env.tpl');
+        tplPath ?? path.resolve(effectiveRoot, ".env.tpl");
 
       console.log(
-        'i',
-        chalk.dim(' '),
-        chalk.magenta.bold('[EnvToWindowPlugin]'),
-        chalk.white('Registered plugin — will write ') +
-          chalk.bold.white(join(effectivePublicDir, outputFile)),
+        "i",
+        chalk.dim(" "),
+        chalk.magenta.bold("[EnvToWindowPlugin]"),
+        chalk.white("Registered plugin — will write ") +
+        chalk.bold.white(join(effectivePublicDir, outputFile)),
       );
 
       async function generateEnvFile(): Promise<void> {
         // Build the allowed-keys map from the template file.
         let tplKeys: Record<string, string> = {};
         try {
-          const raw = await fs.readFile(effectiveTplPath, 'utf8');
+          const raw = await fs.readFile(effectiveTplPath, "utf8");
           // Parse via loadEnv by writing to a temp string — or use the dotenv
           // parser directly since we only need the keys.
           tplKeys = parseDotenvKeys(raw);
@@ -88,42 +87,42 @@ export function EnvToWindowPlugin(
           } else if (fileEnv[key] != null && fileEnv[key]!.length > 0) {
             merged[key] = fileEnv[key]!;
           } else {
-            merged[key] = '';
+            merged[key] = "";
           }
         }
 
-        const content = serializeEnvToJsAssignment(merged, '_env_');
+        const content = serializeEnvToJsAssignment(merged, "_env_");
 
         await fs.mkdir(effectivePublicDir, { recursive: true });
         const outputPath = path.join(effectivePublicDir, outputFile);
-        await fs.writeFile(outputPath, content, 'utf-8');
+        await fs.writeFile(outputPath, content, "utf-8");
 
         console.log(
-          chalk.green('v'),
-          chalk.dim(' '),
-          chalk.magenta.bold('[EnvToWindowPlugin]'),
-          chalk.white('Wrote ') +
-            chalk.bold.white(outputPath) +
-            chalk.white(` (${Object.keys(merged).length} vars)`),
+          chalk.green("v"),
+          chalk.dim(" "),
+          chalk.magenta.bold("[EnvToWindowPlugin]"),
+          chalk.white("Wrote ") +
+          chalk.bold.white(outputPath) +
+          chalk.white(` (${Object.keys(merged).length} vars)`),
         );
       }
 
-      compiler.hooks.beforeRun.tapPromise('EnvToWindowPlugin', async () => {
-        console.log(chalk.magenta.bold('[EnvToWindowPlugin]'), 'Generating env file...');
+      compiler.hooks.beforeRun.tapPromise("EnvToWindowPlugin", async () => {
+        console.log(chalk.magenta.bold("[EnvToWindowPlugin]"), "Generating env file...");
         await generateEnvFile();
       });
 
-      compiler.hooks.watchRun.tapPromise('EnvToWindowPlugin', async () => {
-        console.log(chalk.magenta.bold('[EnvToWindowPlugin]'), 'Regenerating env file...');
+      compiler.hooks.watchRun.tapPromise("EnvToWindowPlugin", async () => {
+        console.log(chalk.magenta.bold("[EnvToWindowPlugin]"), "Regenerating env file...");
         await generateEnvFile();
       });
 
       compiler.hooks.thisCompilation.tap(
-        'EnvToWindowPlugin',
+        "EnvToWindowPlugin",
         (compilation) => {
           compilation.hooks.processAssets.tapPromise(
             {
-              name: 'EnvToWindowPlugin',
+              name: "EnvToWindowPlugin",
               stage:
                 compiler.webpack.Compilation
                   .PROCESS_ASSETS_STAGE_ADDITIONAL,
@@ -145,19 +144,17 @@ export function EnvToWindowPlugin(
   };
 }
 
+/** Helpers */
 
-/** Parse a .env file string into a key->value map (keys only need values for
- * Helpers
- *
- *  the tpl — we just need the keys). Uses a minimal inline parser to avoid
- *  importing dotenv at runtime here (loadEnv writes to process.env which we
- *  want to avoid for template scanning). */
+/** Parse a .env file string into a key->value map (for the tpl we only need
+ *  the keys). Uses a minimal inline parser to avoid importing dotenv at
+ *  runtime here. */
 function parseDotenvKeys(raw: string): Record<string, string> {
   const result: Record<string, string> = {};
-  for (const line of raw.split('\n')) {
+  for (const line of raw.split("\n")) {
     const trimmed = line.trim();
-    if (trimmed.startsWith('#') || !trimmed.includes('=')) continue;
-    const eqIdx = trimmed.indexOf('=');
+    if (trimmed.startsWith("#") || !trimmed.includes("=")) continue;
+    const eqIdx = trimmed.indexOf("=");
     const key = trimmed.slice(0, eqIdx).trim();
     const val = trimmed.slice(eqIdx + 1).trim();
     if (key.length > 0) {
@@ -170,23 +167,19 @@ function parseDotenvKeys(raw: string): Record<string, string> {
 /** Priority-ordered .env file name resolution (mirrors CRA / dotenv convention). */
 function resolveEnvFilePath(
   root: string,
-  mode: 'development' | 'production',
+  mode: "development" | "production",
 ): string | undefined {
   const candidates = [
     path.resolve(root, `.env.${mode}.local`),
     path.resolve(root, `.env.${mode}`),
-    path.resolve(root, '.env.local'),
-    path.resolve(root, '.env'),
+    path.resolve(root, ".env.local"),
+    path.resolve(root, ".env"),
   ];
 
   // Synchronous existence check — this runs at build startup, not hot path.
-  const syncFs = require('node:fs') as typeof import('node:fs');
   for (const candidate of candidates) {
-    try {
-      syncFs.accessSync(candidate);
+    if (existsSync(candidate)) {
       return candidate;
-    } catch {
-      // not found
     }
   }
   return undefined;

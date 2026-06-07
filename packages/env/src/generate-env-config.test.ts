@@ -15,8 +15,8 @@ describe("serializeEnvToJsAssignment", () => {
   it("produces a window._env_ assignment by default", () => {
     const out = serializeEnvToJsAssignment({ FOO: "bar" });
     expect(out).toContain("window._env_");
-    expect(out).toContain('"FOO"');
-    expect(out).toContain('"bar"');
+    expect(out).toContain("\"FOO\"");
+    expect(out).toContain("\"bar\"");
   });
 
   it("respects a custom global name", () => {
@@ -53,8 +53,8 @@ describe("serializeEnvToJsAssignment", () => {
   });
 
   it("JSON-escapes embedded double quotes", () => {
-    const out = serializeEnvToJsAssignment({ Q: 'say "hello"' });
-    expect(out).toContain('\\"hello\\"');
+    const out = serializeEnvToJsAssignment({ Q: "say \"hello\"" });
+    expect(out).toContain("\\\"hello\\\"");
   });
 
   it("produces valid JS for empty env", () => {
@@ -93,7 +93,7 @@ describe("writeEnvConfigJsToPublicDir", () => {
     );
     const contents = readFileSync(outputPath, "utf8");
     expect(contents).toContain("window._env_");
-    expect(contents).toContain('"KEY"');
+    expect(contents).toContain("\"KEY\"");
   });
 
   it("creates the output directory if it does not exist", async () => {
@@ -115,6 +115,6 @@ describe("writeEnvConfigJsToPublicDir", () => {
       { outDir },
     );
     expect(outputPath).toContain("env-config.js");
-    expect(contents).toContain('"Z"');
+    expect(contents).toContain("\"Z\"");
   });
 });

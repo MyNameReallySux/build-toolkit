@@ -42,10 +42,6 @@ interface Logger {
   log: (...args: unknown[]) => void;
 }
 
-function wait(ms = 1000): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
 export async function createEnvConfigJsFile(
   options: CreateEnvConfigJsFileOptions = {},
 ): Promise<void> {
@@ -60,22 +56,16 @@ export async function createEnvConfigJsFile(
     allowedEnvPatterns = [],
   } = options;
 
-  const WAIT_TIME = 1000;
-
   const logger: Logger = {
     log: (...msgs) => {
       if (!silent) console.log(...msgs);
     },
-  };
-  const pause = async (ms?: number): Promise<void> => {
-    if (!silent) await wait(ms);
   };
 
   const effectiveTplPath = tplPath ?? path.resolve(root, ".env.tpl");
   const effectiveOutDir = outDir ?? path.resolve(root, "public");
 
   logger.log("Setting up environment for client...");
-  await pause(WAIT_TIME);
 
   if (skipDotEnvFile) {
     logger.log(`'--skip-file' flag is set. Will not check for '.env' files.\n`);
@@ -88,7 +78,6 @@ export async function createEnvConfigJsFile(
 
     if (skipDotEnvFile) {
       logger.log("Reading variables from environment...\n");
-      await pause(WAIT_TIME);
       contents = await extractEnvironmentVariables(tplContents, {
         logger,
         allowedEnvPatterns,
@@ -98,12 +87,10 @@ export async function createEnvConfigJsFile(
         logger.log(
           `Looking for valid '${chalk.white.bold(".env")}' file...\n`,
         );
-        await pause(WAIT_TIME);
         const dotEnvFile = await findDotEnvFile(root, nodeEnv);
         logger.log(
           `Found '${chalk.white.bold(dotEnvFile.relative)}'.\nReading contents...\n`,
         );
-        await pause(WAIT_TIME);
         const rawContents = await readDotEnvFile(dotEnvFile.absolute, {
           shouldFilterEmpties: true,
         });
@@ -118,7 +105,6 @@ export async function createEnvConfigJsFile(
           console.error(chalk.red(e.message));
         }
         logger.log(chalk.white.bold("Reading variables from environment...\n"));
-        await pause(WAIT_TIME);
         contents = await extractEnvironmentVariables(tplContents, {
           logger,
           allowedEnvPatterns,

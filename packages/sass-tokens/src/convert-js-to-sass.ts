@@ -10,7 +10,6 @@
  * Nil values inside arrays and map entries are skipped.
  */
 
-
 /** Local type-guard helpers — no lodash dependency */
 function isNil(v: unknown): v is null | undefined {
   return v == null;
@@ -20,7 +19,6 @@ function isObject(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
 }
 
-
 /** Public types */
 type ConvertablePrimitive = boolean | string | number | null;
 type ConvertableCollection = ConvertableMap | ConvertableList;
@@ -28,7 +26,6 @@ export type ConvertableValue = ConvertablePrimitive | ConvertableCollection;
 
 export interface ConvertableMap extends Record<string, ConvertableValue> {}
 export interface ConvertableList extends Array<ConvertableValue> {}
-
 
 /** Converter */
 export function convertJsToSass(
@@ -63,9 +60,7 @@ export function convertJsToSass(
       }
     }
 
-    const result = `(\n${indent + sassKeyValPairs.join(",\n" + indent)}\n${indentsToSpaces(indentLevel - 1)})`;
-    indentLevel -= 1;
-    return result;
+    return `(\n${indent + sassKeyValPairs.join(",\n" + indent)}\n${indentsToSpaces(indentLevel - 1)})`;
   } else {
     throw new Error(
       `Value of type '${typeof value}' could not be converted to a sass equivalent type.`,

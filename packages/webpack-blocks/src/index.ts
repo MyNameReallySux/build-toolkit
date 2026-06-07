@@ -1,6 +1,6 @@
-export { buildConfig } from './build-config.js';
-export { devConfig } from './dev-config.js';
-export type { BuildOptions, DevOptions, WebpackConfig } from './types.js';
+export { buildConfig } from "./build-config.js";
+export { devConfig } from "./dev-config.js";
+export type { BuildOptions, DevOptions, WebpackConfig } from "./types.js";
 
 // Block factories (compose-by-merge style)
 export {
@@ -17,7 +17,7 @@ export {
   makeEnvironmentPluginBlock,
   makeNodeBlock,
   makeResolveLoadersBlock,
-} from './webpack-blocks.js';
+} from "./webpack-blocks.js";
 export type {
   MakeCssRulesOptions,
   MakeBaseBlockOptions,
@@ -25,7 +25,7 @@ export type {
   MakeResolverBlockOptions,
   MakeHtmlWebpackPluginBlockOptions,
   MakeEnvironmentPluginBlockOptions,
-} from './webpack-blocks.js';
+} from "./webpack-blocks.js";
 
 // Performance / optimisation blocks
 export {
@@ -33,11 +33,11 @@ export {
   makeFastBuildBlock,
   makeEsbuildMinificationBlock,
   makeProdOptimizationsBlock,
-} from './webpack-blocks.perf.js';
+} from "./webpack-blocks.perf.js";
 export type {
   OptionalCacheGroups,
   MakeProdOptimizationsBlockOptions,
-} from './webpack-blocks.perf.js';
+} from "./webpack-blocks.perf.js";
 
 // Utilities
 export {
@@ -45,9 +45,9 @@ export {
   getPathToSymlinkedNodeModules,
   getCSSModuleLocalIdent,
   assertBuildRequirements,
-} from './webpack-blocks.utils.js';
-export type { AssertBuildRequirementOptions } from './webpack-blocks.utils.js';
+} from "./webpack-blocks.utils.js";
+export type { AssertBuildRequirementOptions } from "./webpack-blocks.utils.js";
 
 // Env-to-window webpack plugin
-export { EnvToWindowPlugin } from './EnvToWindowPlugin.js';
-export type { EnvToWindowPluginOptions } from './EnvToWindowPlugin.js';
+export { EnvToWindowPlugin } from "./EnvToWindowPlugin.js";
+export type { EnvToWindowPluginOptions } from "./EnvToWindowPlugin.js";

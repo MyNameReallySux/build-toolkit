@@ -27,7 +27,9 @@ async function readFilesFromDirectory(root: string): Promise<string[]> {
   try {
     return await fs.readdir(root);
   } catch (err) {
-    throw new Error(`Failed to read directory ${root}: ${String(err)}`);
+    throw new Error(`Failed to read directory ${root}: ${String(err)}`, {
+      cause: err,
+    });
   }
 }
 
@@ -68,7 +70,9 @@ export async function findDotEnvFile(
     const relative = path.relative(root, absolute);
     return { absolute, relative };
   } catch (err) {
-    throw new Error(`Failed to find .env file in ${root}: ${String(err)}`);
+    throw new Error(`Failed to find .env file in ${root}: ${String(err)}`, {
+      cause: err,
+    });
   }
 }
 

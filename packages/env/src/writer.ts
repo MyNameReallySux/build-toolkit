@@ -20,8 +20,8 @@ const LINE_SEPARATOR_RE = new RegExp(
  * Serialise an env map to a JS snippet that assigns to `window.<globalName>`.
  *
  * Escaping strategy (safe for inline `<script>` use):
- *  - `<`  -> `<`  (prevents `</script>` injection)
- *  - `>`  -> `>`
+ *  - `<`  -> JS unicode escape for U+003C  (prevents `</script>` injection)
+ *  - `>`  -> JS unicode escape for U+003E
  *  - U+2028 / U+2029 line-terminators are stripped
  */
 export function serializeEnvToJsAssignment(
@@ -71,14 +71,14 @@ export async function writeEnvConfigJsToPublicDir(
     chalk.green("v"),
     chalk.magenta.bold("[env-config]"),
     chalk.white("Wrote") +
-      " " +
-      chalk.bold.white(outputPath) +
-      " " +
-      chalk.white("with") +
-      " " +
-      chalk.bold.white(String(Object.keys(envVars).length)) +
-      " " +
-      chalk.white("variables."),
+    " " +
+    chalk.bold.white(outputPath) +
+    " " +
+    chalk.white("with") +
+    " " +
+    chalk.bold.white(String(Object.keys(envVars).length)) +
+    " " +
+    chalk.white("variables."),
   );
 
   return { outputPath, contents };
