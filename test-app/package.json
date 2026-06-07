@@ -6,7 +6,8 @@
   "scripts": {
     "build": "webpack-build",
     "dev": "webpack-dev",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check:types": "tsc --noEmit"
   },
   "devDependencies": {
     "@build-toolkit/sass-tokens": "workspace:*",

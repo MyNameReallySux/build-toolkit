@@ -4,6 +4,7 @@
  */
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
+import type { Configuration } from "webpack";
 import { merge } from "webpack-merge";
 import {
   makeBaseBlock,
@@ -21,7 +22,7 @@ const appRoot = path.dirname(fileURLToPath(import.meta.url));
 const isProd = process.env.NODE_ENV === "production";
 const mode = isProd ? ("production" as const) : ("development" as const);
 
-export default merge(
+const config: Configuration = merge(
   // Core rules (JS/TS, CSS, images, SVG, GLSL, fonts) + entry/output
   makeBaseBlock({
     mode,
@@ -65,3 +66,5 @@ export default merge(
       })
     : {},
 );
+
+export default config;

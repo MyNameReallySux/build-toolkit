@@ -39,8 +39,10 @@ jobs:
       - name: Create version PR or publish
         uses: changesets/action@v1
         with:
-          version: pnpm version
-          publish: pnpm release
+          # NOTE: must be `pnpm run version` — bare `pnpm version` resolves to
+          # pnpm's built-in subcommand, not the package script.
+          version: pnpm run version
+          publish: pnpm run release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
