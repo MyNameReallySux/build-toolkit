@@ -4,8 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "build": "webpack-build",
-    "dev": "webpack-dev",
+    "build": "node ../packages/webpack-blocks/dist/bin/webpack-build.js",
+    "dev": "node ../packages/webpack-blocks/dist/bin/webpack-dev.js",
     "test": "vitest run",
     "check:types": "tsc --noEmit"
   },

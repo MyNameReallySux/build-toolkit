@@ -16,7 +16,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: [20, 22]
+        # pnpm 11 itself requires Node >= 22.13, so the dev toolchain can't
+        # run on Node 20 — the published packages still support Node >= 20.
+        node: [22, 24]
     steps:
       - uses: actions/checkout@v4
 
