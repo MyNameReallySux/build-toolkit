@@ -1,8 +1,15 @@
 {
   "name": "@build-toolkit/webpack-blocks",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Composable webpack configuration blocks plus webpack-build / webpack-dev CLIs driving the webpack Node API.",
-  "keywords": ["webpack", "webpack-config", "build", "blocks", "esbuild", "sass"],
+  "keywords": [
+    "webpack",
+    "webpack-config",
+    "build",
+    "blocks",
+    "esbuild",
+    "sass"
+  ],
   "license": "MIT",
   "author": "Christopher Coppola",
   "repository": {
@@ -27,7 +34,9 @@
     "webpack-build": "./dist/bin/webpack-build.js",
     "webpack-dev": "./dist/bin/webpack-dev.js"
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsup",
     "test": "vitest run",
@@ -69,17 +78,41 @@
     "webpack-dev-server": "^4.0.0 || ^5.0.0"
   },
   "peerDependenciesMeta": {
-    "@svgr/webpack": { "optional": true },
-    "css-loader": { "optional": true },
-    "css-minimizer-webpack-plugin": { "optional": true },
-    "esbuild-loader": { "optional": true },
-    "loader-utils": { "optional": true },
-    "mini-css-extract-plugin": { "optional": true },
-    "sass-loader": { "optional": true },
-    "style-loader": { "optional": true },
-    "terser-webpack-plugin": { "optional": true },
-    "ts-shader-loader": { "optional": true },
-    "tsconfig-paths-webpack-plugin": { "optional": true },
-    "webpack-dev-server": { "optional": true }
+    "@svgr/webpack": {
+      "optional": true
+    },
+    "css-loader": {
+      "optional": true
+    },
+    "css-minimizer-webpack-plugin": {
+      "optional": true
+    },
+    "esbuild-loader": {
+      "optional": true
+    },
+    "loader-utils": {
+      "optional": true
+    },
+    "mini-css-extract-plugin": {
+      "optional": true
+    },
+    "sass-loader": {
+      "optional": true
+    },
+    "style-loader": {
+      "optional": true
+    },
+    "terser-webpack-plugin": {
+      "optional": true
+    },
+    "ts-shader-loader": {
+      "optional": true
+    },
+    "tsconfig-paths-webpack-plugin": {
+      "optional": true
+    },
+    "webpack-dev-server": {
+      "optional": true
+    }
   }
 }
