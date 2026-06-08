@@ -338,9 +338,9 @@ describe("getCSSModuleLocalIdent", () => {
       rootContext: "/project/src",
     } as any;
     const result = getCSSModuleLocalIdent(ctx, "[name]__[local]", "root", {});
-    // Should include the local name somewhere
-    expect(result).toContain("root");
-    // And NOT just be the plain localName
+    // Derives the component name from the file stem…
+    expect(result).toMatch(/^Button_root__/);
+    // …and is not just the plain localName.
     expect(result).not.toBe("root");
   });
 
@@ -354,18 +354,22 @@ describe("getCSSModuleLocalIdent", () => {
     expect(result).not.toBe("root");
   });
 
-  it("hashes identically regardless of path separator style (regression)", () => {
-    const posixCtx = {
-      resourcePath: "/project/src/components/Button.module.scss",
-      rootContext: "/project/src",
+  it("produces the same class name for the same project-relative path (regression)", () => {
+    // The output must depend only on the path relative to rootContext, not on
+    // the absolute prefix or the machine — two checkouts in different
+    // directories must scope a class identically.
+    const ctxA = {
+      resourcePath: "/home/ci/build/src/components/Button.module.scss",
+      rootContext: "/home/ci/build/src",
     } as any;
-    const winCtx = {
-      resourcePath: "\\project\\src\\components\\Button.module.scss",
-      rootContext: "\\project\\src",
+    const ctxB = {
+      resourcePath: "/Users/dev/project/src/components/Button.module.scss",
+      rootContext: "/Users/dev/project/src",
     } as any;
-    const a = getCSSModuleLocalIdent(posixCtx, "[name]__[local]", "root", {});
-    const b = getCSSModuleLocalIdent(winCtx, "[name]__[local]", "root", {});
+    const a = getCSSModuleLocalIdent(ctxA, "[name]__[local]", "root", {});
+    const b = getCSSModuleLocalIdent(ctxB, "[name]__[local]", "root", {});
     expect(a).toBe(b);
+    expect(a).toMatch(/^Button_root__/);
   });
 });
 

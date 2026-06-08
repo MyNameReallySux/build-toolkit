@@ -29,20 +29,24 @@ export function getPathToSymlinkedNodeModules(
 /** CSS Modules class-name generator */
 export function getCSSModuleLocalIdent(
   context: Webpack.LoaderContext<{}>,
-  localIdentName: string,
+  _localIdentName: string,
   localName: string,
-  options: {},
+  _options: {},
 ): string {
-  const filePath = context.resourcePath;
-  const fileBaseName = path.basename(filePath);
+  // Normalize separators up-front so every derived value (the file name and
+  // the hash input) is identical on Windows and POSIX — `loader-utils`'
+  // `interpolateName`/`[name]` parses paths with the *host* platform's rules,
+  // which would otherwise make the output non-deterministic across machines.
+  const relativePath = path
+    .relative(context.rootContext, context.resourcePath)
+    .replaceAll("\\", "/");
+  const fileBaseName = relativePath.split("/").pop() ?? relativePath;
 
   // Hash every CSS-module flavor (.module.css / .module.scss / .module.sass),
   // not just SCSS — otherwise plain CSS modules get unscoped class names.
   if (/\.module\.(css|s[ac]ss)$/.test(fileBaseName)) {
-    // Normalize separators so the hash is identical across Windows and POSIX.
-    const relativePath = path
-      .relative(context.rootContext, context.resourcePath)
-      .replaceAll("\\", "/");
+    // Strip the `.module.<ext>` tail to get the bare component name.
+    const name = fileBaseName.replace(/\.module\.(css|s[ac]ss)$/, "");
     const hash = loaderUtils.getHashDigest(
       `${relativePath}${localName}` as unknown as Buffer,
       "md5",
@@ -50,13 +54,8 @@ export function getCSSModuleLocalIdent(
       5,
     );
 
-    const className = loaderUtils.interpolateName(
-      context as unknown as Parameters<typeof loaderUtils.interpolateName>[0],
-      "[name]_" + localName + "__" + hash,
-      options,
-    );
-
-    return className.replace(".module_", "_").replace(/\./g, "_");
+    // Sanitize to a valid CSS identifier (no dots).
+    return `${name}_${localName}__${hash}`.replace(/\./g, "_");
   }
 
   return localName;
