@@ -1,8 +1,14 @@
 {
   "name": "@build-toolkit/env",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Build-time dotenv loading, client-env allowlisting, and window._env_ runtime injection.",
-  "keywords": ["dotenv", "env", "environment", "runtime-config", "webpack"],
+  "keywords": [
+    "dotenv",
+    "env",
+    "environment",
+    "runtime-config",
+    "webpack"
+  ],
   "license": "MIT",
   "author": "Christopher Coppola",
   "repository": {
@@ -26,7 +32,9 @@
   "bin": {
     "gen-env-config": "./dist/bin/gen-env-config.js"
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsup",
     "test": "vitest run",

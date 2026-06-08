@@ -1,8 +1,14 @@
 {
   "name": "@build-toolkit/sass-tokens",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "YAML design tokens as SCSS maps via a Sass custom importer, plus build-time token extraction.",
-  "keywords": ["sass", "scss", "design-tokens", "yaml", "importer"],
+  "keywords": [
+    "sass",
+    "scss",
+    "design-tokens",
+    "yaml",
+    "importer"
+  ],
   "license": "MIT",
   "author": "Christopher Coppola",
   "repository": {
@@ -23,7 +29,9 @@
     },
     "./package.json": "./package.json"
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsup",
     "test": "vitest run",
